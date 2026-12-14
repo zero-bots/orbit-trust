@@ -4,6 +4,8 @@
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Live on Stellar testnet — see [deployments/testnet.md](deployments/testnet.md).
 
+**Web app:** https://orbit.zerobots.network (live graph, address check, Freighter wallet to vouch / claim / vote, and a labelled in-browser demo mode). Source: [`docs/index.html`](docs/index.html), a single static page that talks to Soroban RPC directly.
+
 ## The problem
 Airdrops, polls and quests get drained by bot farms: one person, hundreds of wallets. Captchas don't stop scripts, and KYC scares off the real users.
 
@@ -75,7 +77,7 @@ STELLAR=stellar bash scripts/testnet-demo.sh   # replays the scenario and writes
 ## Roadmap (this hackathon)
 - [x] Core contract, attack tests, testnet deploy with a real scenario
 - [x] Trusted-only airdrop and human poll consumers
-- [ ] Web app: Freighter wallet, vouch button, address check, live graph, labelled demo mode
+- [x] Web app: Freighter wallet, vouch / claim / vote, address check, live graph, labelled demo mode
 - [ ] 2–3 minute video
 
 ## License
