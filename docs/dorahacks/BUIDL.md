@@ -7,7 +7,7 @@ Hackathon: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
 - **Tags:** Soroban, Stellar, Sybil resistance, Identity, Airdrop, Governance, Rust
 - **Track:** the hackathon's open/general track (pick whatever DoraHacks offers; no special track needed)
 - **GitHub:** https://github.com/zero-bots/orbit-trust (public)
-- **Website / demo:** https://orbit.zerobots.network (goes live around 21–24/12; leave empty until then)
+- **Website / demo:** https://orbit.zerobots.network
 - **Video:** added around 27/12
 - **Logo:** https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png
 - **Team:** solo, "the ZeroBots developer", contact@zerobots.network
@@ -27,7 +27,7 @@ Hackathon: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
 - [x] Attack tests: bot ring, 30-bot farm, seed removal, self-vouch, vouch limit (11 tests pass)
 - [x] Testnet deploy + a real scenario (bot ring stays untrusted, bot claim/vote rejected): https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md
 - [x] Airdrop + poll consumer contracts
-- [ ] Web app with Freighter wallet and a labelled demo mode
+- [x] Web app with Freighter wallet (vouch / claim / vote), live graph and a labelled demo mode: https://orbit.zerobots.network
 - [ ] 2–3 minute video
 
 All code is written during the hackathon window. Same idea as our Vouchbook entry on Gno, written fresh in Rust for Soroban.
