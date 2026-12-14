@@ -1,3 +1,5 @@
+<img src="docs/dorahacks/logo.svg" width="72" alt="Orbit Trust logo">
+
 # Orbit Trust
 
 **A web of trust on Soroban. Real people vouch for real people, so airdrops and polls can keep bot farms out with one contract call.**
