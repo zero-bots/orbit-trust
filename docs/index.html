@@ -12,23 +12,31 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:var(--orb)}main{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header img{width:44px;height:44px}
-header h1{font-size:22px;margin:0}header .net{margin-left:auto;font-size:13px;color:var(--mute)}
+header h1{font-size:22px;margin:0}
+.badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.badge.live{background:#12351f;color:var(--ok)}.badge.demo{background:#3b2f00;color:var(--sun)}.badge.down{background:#3a1515;color:var(--bad)}
 .hero{margin:28px 0 18px}.hero h2{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 10px}.hero p{color:var(--mute);max-width:720px;margin:0}
-.tabs{display:flex;gap:8px;margin:22px 0 14px}.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--orb);color:#0B1020;border-color:var(--orb);font-weight:600}
-.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.card h3{margin:0 0 10px;font-size:17px}
+.switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.switch>span{color:var(--mute);font-size:14px}
+.switch button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--orb);color:#0B1020;border-color:var(--orb);font-weight:600}
+.stats{color:var(--mute);font-size:14px;margin-left:auto}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{margin-left:0;width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.card h3{margin:0 0 10px;font-size:17px}
 .banner{background:#3b2f00;border:1px solid var(--sun);color:#ffe98a;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
-input,select{width:100%;background:#0d1326;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
-.btn{background:var(--sun);color:#0B1020;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
+input,select{width:100%;min-width:0;background:#0d1326;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1;min-width:0}
+.btn{background:var(--sun);color:#0B1020;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .pill.ok{background:#12351f;color:var(--ok)}.pill.bad{background:#3a1515;color:var(--bad)}.pill.seed{background:#3b2f00;color:var(--sun)}
 .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}.mute{color:var(--mute);font-size:14px}
-svg#g{width:100%;height:auto;background:#0d1326;border-radius:12px}
-ul.log{list-style:none;padding:0;margin:0;max-height:220px;overflow:auto;font-size:14px}ul.log li{padding:4px 0;border-bottom:1px solid var(--line)}
-.bars div{margin:6px 0}.bar{height:10px;background:var(--orb);border-radius:6px}
+.gwrap{position:relative}svg#g{width:100%;height:auto;display:block;background:#0d1326;border-radius:12px}
+#gmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute);font-size:14px;pointer-events:none}
+ul.log{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px}ul.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+ul.log time{color:var(--mute);font-size:12px;margin-right:6px}
+.bars div{margin:6px 0}.bar{height:10px;background:var(--orb);border-radius:6px;min-width:2px}
+@media(max-width:420px){.switch button{font-size:14px;padding:7px 12px}.switch>span:first-child{display:none}}
 footer{margin-top:30px;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 </style>
@@ -38,38 +46,43 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
 <header>
   <img src="dorahacks/logo.svg" alt="">
   <h1>Orbit Trust</h1>
-  <span class="net" id="net">Stellar testnet</span>
+  <span class="badge live" id="badge" role="status">Live · Stellar testnet</span>
 </header>
 
 <section class="hero">
   <h2>Real people vouch for real people.<br>Bot farms stay outside the orbit.</h2>
-  <p>A few seed accounts are trusted. Anyone becomes trusted once <b>2 trusted accounts vouch</b> for them, and each account has only <b>3 vouches</b>. Any Soroban contract can ask <code>is_trusted(address)</code> before an airdrop claim or a vote.</p>
+  <p>A few seed accounts are trusted. Anyone becomes trusted once <b>2 trusted accounts vouch</b> for them, at most <b>4 hops</b> from a seed, and each account has only <b>3 vouches</b>. Any Soroban contract can ask <code>is_trusted(address)</code> (one storage read) before an airdrop claim or a vote.</p>
 </section>
 
-<div class="tabs" role="tablist">
-  <button role="tab" id="tab-live" aria-selected="true">Live on testnet</button>
-  <button role="tab" id="tab-demo" aria-selected="false">Demo mode</button>
+<div class="switch" role="group" aria-label="Data source">
+  <span>Show:</span>
+  <button id="tab-live" aria-pressed="true">Live testnet data</button>
+  <button id="tab-demo" aria-pressed="false">Simulation (try the rules)</button>
+  <span class="stats" id="stats"></span>
 </div>
 
-<div id="demo-banner" class="banner" hidden>Demo mode: a simulation in your browser using the same rules as the contract. Nothing here is on chain.</div>
+<div id="demo-banner" class="banner" hidden>Simulation: everything below runs only in your browser with the same rules as the contract. Nothing here is on chain. Switch back to “Live testnet data” for the real contract.</div>
 
 <div class="grid">
   <div class="card">
-    <h3>The web of trust</h3>
-    <svg id="g" viewBox="0 0 600 420" role="img" aria-label="Graph of accounts: seeds in the centre, trusted accounts on rings by hops, untrusted accounts outside"></svg>
-    <p class="mute">Yellow = seed · blue = trusted (ring = hops from a seed) · red = not trusted. Arrows point from voucher to vouchee.</p>
+    <h3 id="gtitle">The web of trust (live)</h3>
+    <div class="gwrap">
+      <svg id="g" viewBox="0 0 640 460" role="img" aria-label="Graph of accounts: seeds in the centre, trusted accounts on rings by hops, untrusted accounts outside"></svg>
+      <div id="gmsg">Loading the graph from Stellar testnet…</div>
+    </div>
+    <p class="mute">Yellow = seed · blue = trusted (ring = hops from a seed, max 4) · red = not trusted. Arrows point from voucher to vouchee.<span id="gnames"> Names (admin, alice, bob…) are the accounts of the <a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md">scripted testnet scenario</a>.</span></p>
   </div>
 
   <div>
     <div class="card" id="live-actions">
       <h3>Check an address</h3>
-      <div class="row"><input id="q" placeholder="G… address" aria-label="Stellar address"><button class="btn ghost" id="check" style="flex:0 0 auto">Check</button></div>
-      <div id="qres" class="mute"></div>
+      <div class="row"><input id="q" placeholder="G… address" aria-label="Stellar address" autocomplete="off" spellcheck="false"><button class="btn ghost" id="check" style="flex:0 0 auto">Check</button></div>
+      <div id="qres" class="mute" aria-live="polite"></div>
       <h3 style="margin-top:16px">Your account</h3>
-      <div id="me" class="mute">Connect Freighter (set to Testnet) to vouch, claim and vote.</div>
+      <div id="me" class="mute">Connect Freighter (set to Testnet) to vouch, claim and vote with your own testnet account.</div>
       <div class="row"><button class="btn" id="connect">Connect Freighter</button></div>
       <div id="acts" hidden>
-        <div class="row"><input id="to" placeholder="Address to vouch for" aria-label="Address to vouch for"></div>
+        <div class="row"><input id="to" placeholder="Address to vouch for" aria-label="Address to vouch for" autocomplete="off" spellcheck="false"></div>
         <div class="row"><button class="btn" id="vouch">Vouch</button><button class="btn ghost" id="unvouch">Unvouch</button></div>
         <div class="row"><button class="btn ghost" id="claim">Claim 1 test XLM</button></div>
         <div class="row"><select id="opt" aria-label="Poll option"></select><button class="btn ghost" id="vote">Vote</button></div>
@@ -78,7 +91,7 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
     </div>
 
     <div class="card" id="demo-actions" hidden>
-      <h3>Try the rules</h3>
+      <h3>Try the rules (simulated)</h3>
       <p class="mute">Add people and bots, vouch, and watch trust spread only from the seed.</p>
       <div class="row"><button class="btn ghost" id="d-person">+ person</button><button class="btn ghost" id="d-farm">+ bot farm (10)</button></div>
       <div class="row"><select id="d-from" aria-label="Voucher"></select><select id="d-to" aria-label="Vouchee"></select></div>
@@ -86,19 +99,20 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
       <div id="d-status" class="mute" role="status"></div>
     </div>
 
-    <div class="card" style="margin-top:16px">
-      <h3>Human poll</h3>
-      <div id="question" class="mute"></div>
+    <div class="card" style="margin-top:16px" id="consumers">
+      <h3>Human poll <span class="mute" id="pend"></span></h3>
+      <div id="question" class="mute">Loading…</div>
       <div class="bars" id="bars"></div>
-      <h3 style="margin-top:14px">Trusted-only airdrop</h3>
-      <div id="claims" class="mute"></div>
+      <h3 style="margin-top:14px">Trusted-only airdrop <span class="mute" id="aend"></span></h3>
+      <div id="claims" class="mute">Loading…</div>
     </div>
   </div>
 </div>
 
-<div class="card" style="margin-top:16px">
-  <h3>Activity</h3>
-  <ul class="log" id="log"></ul>
+<div class="card" style="margin-top:16px" id="activity">
+  <h3>Activity <span class="mute">(contract events read from testnet RPC, which keeps recent history only)</span></h3>
+  <ul class="log" id="log"><li class="mute">Loading events…</li></ul>
+  <p class="mute" style="margin:8px 0 0">Full scripted scenario with every transaction link: <a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md">deployments/testnet-demo.md</a></p>
 </div>
 
 <footer>
@@ -107,23 +121,29 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
 </footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js" integrity="sha384-aNdKfB2RHoGc/Ywyjf+Uuen9CehQ/YPSLNiD8kYm1EyaTmGwXOwKeou7PYdo1rqm" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js" integrity="sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b" crossorigin="anonymous"></script>
 <script type="module">
+const $ = id => document.getElementById(id);
 const S = window.StellarSdk, F = window.freighterApi;
+if (!S) { $("gmsg").textContent = "Couldn't load the Stellar SDK from the CDN. Check your connection or ad blocker and reload."; throw new Error("stellar-sdk missing"); }
 
 const RPC = "https://soroban-testnet.stellar.org", PASS = S.Networks.TESTNET;
-const IDS = { trust: "CDRA6OMNFOHGJLIRVA2Z37JMSTZMMBLIGHH63BY5S2JZTCTEY43JFLHJ", airdrop: "CBJX2WS4BBGSIGZPBDMD4QZF6QG7ZGAN3PMQJF6UC6SUHM2EWYZ2QID7", poll: "CBVIAR6G5SWWXPNIOTYQOJOF64DCLIYWMASXWGN4ZUSN672GJPVRAIHU" };
+const IDS = { trust: "CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2", airdrop: "CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I", poll: "CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3" };
 const READER = "GCAIDJHJUT2YZIHACH6DNISYJ4YZMK55LKFMEXCH4CLRDJHH5COIVLEO"; // any funded account works as the source of a read-only simulation
-// Accounts from the scripted testnet scenario (deployments/testnet-demo.md), so the bot ring shows up in the graph.
-const KNOWN = ["GCA2CRZQIQFVEIVRZVURYJOYTRSJKZDKNY5K3JVVNSAFBVOEFCS6TICY","GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF","GA6RYXU4SDX7HZETAI4RT7CWTMMDDBGJZ322QWJRSI7T423NLWFLZQP6","GAHUBMMGAN5YOL6MBHZ7XZ3X3GW6PHKB2NWHALZIA2XQOGJUV45JHVAC","GDMC4EZGKCHTMJLBCDVBNZPAYLJD6KCRKYRG35SWA7TBHAQ52RNPDUPG","GA2UV7PZUACDPQ6G5HJBYDWRUISJBA626EANWXV35KEHU3OET3OH5CI7"];
-const NAMES = { [READER]: "admin", [KNOWN[0]]: "alice", [KNOWN[1]]: "bob", [KNOWN[2]]: "carol", [KNOWN[3]]: "bot1", [KNOWN[4]]: "bot2", [KNOWN[5]]: "bot3" }; // names used in the scripted scenario
-const ERR = { trust: {1:"you can't vouch for yourself",2:"you already use all 3 vouches",3:"you already vouch for this address",4:"you don't vouch for this address"}, airdrop:{1:"only trusted accounts can claim",2:"already claimed"}, poll:{1:"only trusted accounts can vote",2:"already voted",3:"no such option"} };
+// Names of the accounts in the scripted testnet scenario (deployments/testnet-demo.md).
+const NAMES = { [READER]: "admin", GCA2CRZQIQFVEIVRZVURYJOYTRSJKZDKNY5K3JVVNSAFBVOEFCS6TICY: "alice", GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF: "bob", GA6RYXU4SDX7HZETAI4RT7CWTMMDDBGJZ322QWJRSI7T423NLWFLZQP6: "carol", GAHUBMMGAN5YOL6MBHZ7XZ3X3GW6PHKB2NWHALZIA2XQOGJUV45JHVAC: "bot1", GDMC4EZGKCHTMJLBCDVBNZPAYLJD6KCRKYRG35SWA7TBHAQ52RNPDUPG: "bot2", GA2UV7PZUACDPQ6G5HJBYDWRUISJBA626EANWXV35KEHU3OET3OH5CI7: "bot3" };
+const ERR = { trust: {1:"you can't vouch for yourself",2:"you already use all 3 vouches",3:"you already vouch for this address",4:"you don't vouch for this address",5:"that account already has 32 vouchers and you can't replace one (only a trusted voucher can replace an untrusted one)",6:"seed limit reached"}, airdrop:{1:"only trusted accounts can claim",2:"already claimed",3:"the airdrop has ended",4:"the airdrop hasn't ended yet"}, poll:{1:"only trusted accounts can vote",2:"already voted",3:"no such option",4:"the poll is closed"} };
+const DEPLOY_LEDGER = 6253380; // ledger of the Orbit Trust deploy, where the event history starts
+const MAX_DRAW = 200; // members drawn in the graph; the contract has no limit
 const server = new S.rpc.Server(RPC);
-const $ = id => document.getElementById(id);
 const short = a => a.slice(0, 4) + "…" + a.slice(-4);
+const who = a => a === me ? "you" : NAMES[a] || short(a);
 const addr = a => S.nativeToScVal(a, { type: "address" });
+const u32 = n => S.nativeToScVal(n, { type: "u32" });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const day = ts => new Date(Number(ts) * 1000).toISOString().slice(0, 10);
+const pill = h => h < 0 ? `<span class="pill bad">not trusted</span>` : h == 0 ? `<span class="pill seed">seed</span>` : `<span class="pill ok">trusted · ${h} hop${h == 1 ? "" : "s"}</span>`;
 
 async function read(c, fn, ...args) {
   const tx = new S.TransactionBuilder(new S.Account(READER, "0"), { fee: "100", networkPassphrase: PASS })
@@ -135,58 +155,109 @@ async function read(c, fn, ...args) {
 
 // ---- graph ----
 function draw(nodes, edges) { // nodes: {id,label,hops}, hops -1 = untrusted
-  const W = 600, H = 420, cx = 300, cy = 210, g = $("g"), pos = {};
+  const cx = 320, cy = 225, g = $("g"), pos = {};
   const byHop = {}; nodes.forEach(n => (byHop[n.hops] ??= []).push(n));
-  const radius = h => h < 0 ? 185 : h === 0 ? (byHop[0].length > 1 ? 42 : 0) : 30 + h * 55;
+  const ring = h => 25 + h * 38, radius = h => h < 0 ? 200 : h === 0 ? (byHop[0].length > 1 ? 24 : 0) : ring(h);
   for (const [h, list] of Object.entries(byHop)) list.forEach((n, i) => {
-    const a = (i / list.length) * 2 * Math.PI + (+h) * 0.7 + (h < 0 ? 0.3 : 0);
-    const r = radius(+h); pos[n.id] = [cx + r * Math.cos(a) * (h < 0 ? 1.45 : 1), cy + r * Math.sin(a) * (h < 0 ? 1 : 1)];
+    const a = (i / list.length) * 2 * Math.PI + (+h) * 0.7 + (h < 0 ? 0.3 : 0), r = radius(+h);
+    pos[n.id] = [cx + r * Math.cos(a) * (h < 0 ? 1.5 : 1), cy + r * Math.sin(a)];
   });
   let s = `<defs><marker id="ar" viewBox="0 0 8 8" refX="15" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#46557f"/></marker></defs>`;
-  [1, 2, 3].forEach(h => s += `<circle cx="${cx}" cy="${cy}" r="${30 + h * 55}" fill="none" stroke="#1c2542" stroke-dasharray="4 6"/>`);
+  [1, 2, 3, 4].forEach(h => s += `<circle cx="${cx}" cy="${cy}" r="${ring(h)}" fill="none" stroke="#1c2542" stroke-dasharray="4 6"/>`);
   edges.forEach(([a, b]) => pos[a] && pos[b] && (s += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="#46557f" marker-end="url(#ar)"/>`));
   nodes.forEach(n => { const [x, y] = pos[n.id], c = n.hops === 0 ? "#FDDA24" : n.hops > 0 ? "#7C9BFF" : "#f87171";
-    s += `<g><title>${esc(n.id)} · ${n.hops < 0 ? "not trusted" : n.hops === 0 ? "seed" : n.hops + " hops"}</title><circle cx="${x}" cy="${y}" r="10" fill="${c}"/><text x="${x}" y="${y + 24}" fill="#9aa6c4" font-size="11" text-anchor="middle">${esc(n.label)}</text></g>`; });
+    s += `<g><title>${esc(n.id)} · ${n.hops < 0 ? "not trusted" : n.hops === 0 ? "seed" : n.hops + " hops"}</title><circle cx="${x}" cy="${y}" r="9" fill="${c}"/><text x="${x}" y="${y + 22}" fill="#9aa6c4" font-size="13" text-anchor="middle">${esc(n.label)}</text></g>`; });
   g.innerHTML = s;
+  $("gmsg").textContent = nodes.length ? "" : "No accounts yet.";
 }
-const log = (html) => { const li = document.createElement("li"); li.innerHTML = html; $("log").prepend(li); };
+function badge(kind, text) { const b = $("badge"); b.className = "badge " + kind; b.textContent = text; }
 
 // ---- live mode ----
-let me = null, extra = new Set(JSON.parse(localStorage.getItem("orbit-extra") || "[]"));
+let me = null, demo = false, extra = new Set(JSON.parse(localStorage.getItem("orbit-extra") || "[]"));
 async function loadLive() {
   try {
-    const trusted = await read("trust", "trusted"); // {addr: hops}
-    const ids = [...new Set([...Object.keys(trusted), ...KNOWN, ...extra, ...(me ? [me] : [])])];
-    const vs = await Promise.all(ids.map(a => read("trust", "vouchers", addr(a)).catch(() => [])));
-    const edges = []; ids.forEach((a, i) => vs[i].forEach(v => edges.push([v, a])));
-    edges.forEach(([v]) => ids.includes(v) || ids.push(v));
-    draw(ids.map(a => ({ id: a, label: a === me ? "you" : NAMES[a] || short(a), hops: a in trusted ? Number(trusted[a]) : -1 })), edges);
-    const [q, opts, res, claims] = await Promise.all([read("poll", "question"), read("poll", "options"), read("poll", "results"), read("airdrop", "claims")]);
-    $("question").textContent = q;
-    const tot = res.reduce((a, b) => a + Number(b), 0) || 1;
-    $("bars").innerHTML = opts.map((o, i) => `<div>${esc(o)}: <b>${res[i]}</b><div class="bar" style="width:${(Number(res[i]) / tot) * 100}%"></div></div>`).join("");
-    $("opt").innerHTML = opts.map((o, i) => `<option value="${i}">${esc(o)}</option>`).join("");
-    $("claims").textContent = `${claims} trusted account(s) claimed 1 test XLM each. Bots can't.`;
-    $("net").textContent = `Stellar testnet · ${Object.keys(trusted).length} trusted accounts`;
-  } catch (e) { $("status").textContent = "Couldn't reach Stellar testnet RPC: " + e.message; }
+    const [n, tc] = (await Promise.all([read("trust", "members"), read("trust", "trusted_count")])).map(Number);
+    const pages = []; for (let s = 0; s < Math.min(n, MAX_DRAW); s += 25) pages.push(read("trust", "page", u32(s), u32(25)));
+    const nodes = new Map((await Promise.all(pages)).flat().map(([a, h, v]) => [a, { h: Number(h), v }]));
+    for (const a of [...extra, me].filter(x => x && !nodes.has(x))) nodes.set(a, { h: -1, v: [] }); // checked but never vouched
+    const edges = []; nodes.forEach(({ v }, a) => v.forEach(x => edges.push([x, a])));
+    if (demo) return;
+    draw([...nodes].map(([a, { h }]) => ({ id: a, label: who(a), hops: h })), edges);
+    $("stats").textContent = `${tc} trusted of ${n} accounts` + (n > MAX_DRAW ? ` (graph shows the first ${MAX_DRAW})` : "");
+    badge("live", "Live · Stellar testnet");
+  } catch (e) {
+    if (demo) return;
+    badge("down", "Testnet RPC unreachable");
+    $("gmsg").innerHTML = `<span>Couldn't reach Stellar testnet RPC (${esc(e.message || e)}).<br><button class="btn ghost" style="pointer-events:auto;margin-top:8px" onclick="location.reload()">Retry</button><br>Or try the simulation above.</span>`;
+  }
 }
+let OPTS = [];
+async function loadConsumers() {
+  try {
+    const [q, opts, res, pend, claims, aend] = await Promise.all([read("poll", "question"), read("poll", "options"), read("poll", "results"), read("poll", "end"), read("airdrop", "claims"), read("airdrop", "end")]);
+    OPTS = opts;
+    const now = Date.now() / 1000;
+    $("pend").textContent = now < Number(pend) ? `· open until ${day(pend)}` : "· closed";
+    $("aend").textContent = now < Number(aend) ? `· open until ${day(aend)}` : "· ended";
+    $("question").textContent = q;
+    const tot = res.reduce((a, b) => a + Number(b), 0);
+    $("bars").innerHTML = opts.map((o, i) => `<div>${esc(o)}: <b>${res[i]}</b><div class="bar" style="width:${tot ? (Number(res[i]) / tot) * 100 : 0}%"></div></div>`).join("") + (tot ? "" : `<p class="mute">No votes yet.</p>`);
+    $("opt").innerHTML = opts.map((o, i) => `<option value="${i}">${esc(o)}</option>`).join("");
+    $("claims").textContent = `${claims} trusted account${claims == 1 ? "" : "s"} claimed 1 test XLM each. Bots can't.`;
+  } catch (e) { $("question").textContent = $("claims").textContent = "Couldn't load from testnet RPC."; }
+}
+
+// Activity: the contracts' own events (Vouched, Trusted, Claimed, Voted…), newest first.
+async function loadEvents() {
+  const ul = $("log");
+  try {
+    const { oldestLedger, latestLedger } = await server.getHealth();
+    const filters = [{ type: "contract", contractIds: Object.values(IDS) }];
+    // RPC scans at most 10,000 ledgers per call, so page with the cursor from the deploy (or the oldest kept ledger).
+    let all = [], cursor;
+    for (let i = 0; i < 15; i++) {
+      const r = await server.getEvents(cursor ? { cursor, filters, limit: 100 } : { startLedger: Math.max(oldestLedger + 1, DEPLOY_LEDGER), filters, limit: 100 });
+      all = all.concat(r.events).slice(-200); cursor = r.cursor;
+      if (r.events.length < 100 && Number(BigInt(cursor.split("-")[0]) >> 32n) >= latestLedger) break;
+    }
+    const line = ev => {
+      const t = ev.topic.map(x => S.scValToNative(x)), d = S.scValToNative(ev.value) ?? {}, a = t[1];
+      switch (t[0]) {
+        case "vouched": return `${esc(who(a))} vouched for ${esc(who(d.to))}`;
+        case "unvouched": return `${esc(who(a))} took back their vouch for ${esc(who(d.to))}`;
+        case "trusted": return `${esc(who(a))} became <b>trusted</b> (${d.hops} hop${d.hops == 1 ? "" : "s"})`;
+        case "untrusted": return `${esc(who(a))} is <b>no longer trusted</b>`;
+        case "claimed": return `${esc(who(a))} claimed ${Number(d.amount) / 1e7} test XLM from the airdrop`;
+        case "voted": return `${esc(who(a))} voted “${esc(OPTS[d.option] ?? d.option)}”`;
+        case "withdrawn": return `admin withdrew ${Number(d.amount) / 1e7} test XLM left in the airdrop`;
+        case "admin_changed": return `admin role moved to ${esc(who(d.new))}`;
+        default: return esc(t[0]);
+      }
+    };
+    ul.innerHTML = all.length ? all.reverse().slice(0, 60).map(ev => `<li><time>${esc((ev.ledgerClosedAt || "").replace("T", " ").slice(0, 16))}</time>${line(ev)} · <a href="https://stellar.expert/explorer/testnet/tx/${esc(ev.txHash)}" target="_blank" rel="noopener">tx</a></li>`).join("")
+      : `<li class="mute">No contract events in the RPC's recent window. The scripted scenario below has the full history.</li>`;
+  } catch (e) { ul.innerHTML = `<li class="mute">Couldn't read events from testnet RPC (${esc(e.message || e)}).</li>`; }
+}
+const refresh = () => Promise.all([loadLive(), loadConsumers().then(loadEvents)]);
 
 $("check").onclick = async () => {
   const a = $("q").value.trim(); if (!S.StrKey.isValidEd25519PublicKey(a)) { $("qres").textContent = "That isn't a valid G… address."; return; }
   $("qres").textContent = "Checking…";
-  const [h, v] = await Promise.all([read("trust", "hops", addr(a)), read("trust", "vouchers", addr(a))]);
-  $("qres").innerHTML = (h < 0 ? `<span class="pill bad">not trusted</span>` : h == 0 ? `<span class="pill seed">seed</span>` : `<span class="pill ok">trusted · ${h} hops</span>`) + ` · vouched for by ${v.length}: <span class="mono">${v.map(short).join(", ") || "nobody"}</span>`;
-  extra.add(a); localStorage.setItem("orbit-extra", JSON.stringify([...extra])); loadLive();
+  try {
+    const [h, v] = await Promise.all([read("trust", "hops", addr(a)), read("trust", "vouchers", addr(a))]);
+    $("qres").innerHTML = pill(h) + ` · vouched for by ${v.length}: <span class="mono">${v.map(x => esc(who(x))).join(", ") || "nobody"}</span>`;
+    extra.add(a); localStorage.setItem("orbit-extra", JSON.stringify([...extra].slice(-20))); loadLive();
+  } catch (e) { $("qres").textContent = "Couldn't reach testnet RPC: " + (e.message || e); }
 };
 
 $("connect").onclick = async () => {
   try {
-    if (!(await F.isConnected()).isConnected) { $("status").innerHTML = 'Install <a href="https://www.freighter.app/" target="_blank" rel="noopener">Freighter</a> and switch it to Testnet.'; return; }
+    if (!F || !(await F.isConnected()).isConnected) { $("status").innerHTML = 'Install <a href="https://www.freighter.app/" target="_blank" rel="noopener">Freighter</a> and switch it to Testnet.'; return; }
     const r = await F.requestAccess(); if (r.error) throw new Error(r.error.message || r.error);
     me = r.address; const h = await read("trust", "hops", addr(me));
-    $("me").innerHTML = `<span class="mono">${short(me)}</span> · ${h < 0 ? '<span class="pill bad">not trusted yet</span> ask 2 trusted people to vouch for you' : h == 0 ? '<span class="pill seed">seed</span>' : `<span class="pill ok">trusted · ${h} hops</span>`}`;
+    $("me").innerHTML = `<span class="mono">${short(me)}</span> · ${pill(h)}${h < 0 ? " · ask 2 trusted people to vouch for you" : ""}`;
     $("acts").hidden = false; $("connect").hidden = true; loadLive();
-  } catch (e) { $("status").textContent = "Freighter: " + e.message; }
+  } catch (e) { $("status").textContent = "Freighter: " + (e.message || e); }
 };
 
 async function send(c, fn, args, what) {
@@ -201,25 +272,25 @@ async function send(c, fn, args, what) {
     let r; for (let i = 0; i < 30; i++) { r = await server.getTransaction(sent.hash); if (r.status !== "NOT_FOUND") break; await new Promise(f => setTimeout(f, 1000)); }
     if (r.status !== "SUCCESS") throw new Error("transaction failed");
     const link = `https://stellar.expert/explorer/testnet/tx/${sent.hash}`;
-    $("status").innerHTML = `✅ ${esc(what)} · <a href="${link}" target="_blank" rel="noopener">view tx</a>`; log(`✅ you: ${esc(what)} · <a href="${link}" target="_blank" rel="noopener">tx</a>`); loadLive();
+    $("status").innerHTML = `✅ ${esc(what)} · <a href="${link}" target="_blank" rel="noopener">view tx</a>`; refresh();
   } catch (e) {
     const m = String(e.message || e).match(/Error\(Contract, #(\d+)\)/);
-    $("status").textContent = "⛔ " + (m ? ERR[c][m[1]] : e.message);
+    $("status").textContent = "⛔ " + (m ? ERR[c][m[1]] || "contract error #" + m[1] : e.message || e);
   }
 }
 const target = () => { const t = $("to").value.trim(); if (!S.StrKey.isValidEd25519PublicKey(t)) { $("status").textContent = "Enter a valid G… address to vouch for."; return null; } return t; };
 $("vouch").onclick = () => { const t = target(); t && send("trust", "vouch", [addr(me), addr(t)], "Vouch for " + short(t)); };
 $("unvouch").onclick = () => { const t = target(); t && send("trust", "unvouch", [addr(me), addr(t)], "Unvouch " + short(t)); };
 $("claim").onclick = () => send("airdrop", "claim", [addr(me)], "Claim 1 test XLM");
-$("vote").onclick = () => send("poll", "vote", [addr(me), S.nativeToScVal(+$("opt").value, { type: "u32" })], "Vote");
+$("vote").onclick = () => send("poll", "vote", [addr(me), u32(+$("opt").value)], "Vote");
 
-// ---- demo mode: same rules as the contract, in the browser ----
-const MAX = 3, NEED = 2; let D;
+// ---- simulation: same rules as the contract, in the browser ----
+const MAX = 3, NEED = 2, MAX_HOPS = 4; let D;
 function dReset() { D = { seeds: ["seed"], given: {}, people: ["seed", "ana", "ben", "cai"], n: 0 }; dRender("Reset. 'seed' is the only trusted account."); }
-function dTrust() { // mirrors recompute() in contracts/trust/src/lib.rs
+function dTrust() { // the hop-by-hop BFS that the contract's incremental update is tested against
   const got = {}; for (const [f, ts] of Object.entries(D.given)) ts.forEach(t => (got[t] ??= []).push(f));
   const t = {}; D.seeds.forEach(s => t[s] = 0);
-  for (let hop = 1; ; hop++) { const add = Object.keys(got).filter(k => !(k in t) && got[k].filter(v => t[v] !== undefined && t[v] < hop).length >= NEED); if (!add.length) break; add.forEach(k => t[k] = hop); }
+  for (let hop = 1; hop <= MAX_HOPS; hop++) { const add = Object.keys(got).filter(k => !(k in t) && got[k].filter(v => t[v] !== undefined && t[v] < hop).length >= NEED); if (!add.length) break; add.forEach(k => t[k] = hop); }
   return t;
 }
 function dRender(msg) {
@@ -228,6 +299,7 @@ function dRender(msg) {
   const o = D.people.map(p => `<option>${p}</option>`).join(""); $("d-from").innerHTML = o; $("d-to").innerHTML = o; $("d-to").selectedIndex = 1;
   const bots = D.people.filter(p => p.startsWith("bot")), tb = bots.filter(b => b in t).length;
   $("d-status").textContent = msg + (bots.length ? ` · bots trusted: ${tb} of ${bots.length}` : "");
+  $("stats").textContent = `simulated: ${Object.keys(t).length} trusted of ${D.people.length}`;
 }
 $("d-person").onclick = () => { const p = "p" + (++D.n); D.people.push(p); dRender(`Added ${p}.`); };
 $("d-farm").onclick = () => { const s = D.people.length, b = Array.from({ length: 10 }, (_, i) => "bot" + (s + i)); D.people.push(...b);
@@ -236,17 +308,19 @@ $("d-vouch").onclick = () => { const f = $("d-from").value, x = $("d-to").value,
   if (f === x) return dRender("Rejected: you can't vouch for yourself.");
   if (mine.includes(x)) return dRender(`Rejected: ${f} already vouches for ${x}.`);
   if (mine.length >= MAX) return dRender(`Rejected: ${f} already uses all ${MAX} vouches.`);
-  D.given[f] = [...mine, x]; const t = dTrust(); dRender(`${f} vouched for ${x}. ${x} is ${x in t ? "trusted (" + t[x] + " hops)" : "not trusted yet (needs " + NEED + " trusted vouchers)"}.`); };
+  D.given[f] = [...mine, x]; const t = dTrust(); dRender(`${f} vouched for ${x}. ${x} is ${x in t ? "trusted (" + t[x] + " hops)" : "not trusted yet (needs " + NEED + " trusted vouchers within " + MAX_HOPS + " hops)"}.`); };
 $("d-reset").onclick = dReset;
 
-function mode(demo) {
-  $("tab-live").setAttribute("aria-selected", !demo); $("tab-demo").setAttribute("aria-selected", demo);
-  $("demo-banner").hidden = !demo; $("demo-actions").hidden = !demo; $("live-actions").hidden = demo;
-  demo ? (D || dReset(), dRender("Demo mode.")) : loadLive();
+function mode(d) {
+  demo = d;
+  $("tab-live").setAttribute("aria-pressed", !d); $("tab-demo").setAttribute("aria-pressed", d);
+  $("demo-banner").hidden = !d; $("demo-actions").hidden = !d; $("live-actions").hidden = d; $("consumers").hidden = d; $("activity").hidden = d; $("gnames").hidden = d;
+  $("gtitle").textContent = d ? "The web of trust (simulated)" : "The web of trust (live)";
+  if (d) { badge("demo", "Simulation · not on chain"); D || dReset(); dRender("Simulation."); }
+  else { badge("live", "Live · Stellar testnet"); $("stats").textContent = ""; $("gmsg").textContent = "Loading the graph from Stellar testnet…"; $("g").innerHTML = ""; loadLive(); }
 }
 $("tab-live").onclick = () => mode(false); $("tab-demo").onclick = () => mode(true);
-log(`Scripted scenario on testnet (bot ring rejected, bob claims once): <a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md">all tx links</a>`);
-loadLive();
+refresh();
 </script>
 </body>
 </html>
