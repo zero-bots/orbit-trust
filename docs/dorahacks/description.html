@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Trust · DoraHacks BUIDL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10;color:#E8EAED;font:16px/1.6 "Space Grotesk",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1,h2,h3{line-height:1.25}
+h1{font-size:2.4rem;margin:.4em 0 .2em}
+h2{color:#C6FF3D;margin-top:2em;border-bottom:1px solid #22262C;padding-bottom:.3em}
+a{color:#C6FF3D}
+strong{color:#fff}
+img{max-width:100%;border-radius:10px;border:1px solid #22262C}
+main>p:first-child img{width:88px;border:0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:#16191E;padding:.1em .35em;border-radius:4px;word-break:break-all}
+pre{background:#16191E;padding:14px;border-radius:8px;overflow:auto;border:1px solid #22262C}
+pre code{background:none;padding:0;word-break:normal}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid #22262C;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#13161A;color:#C6FF3D}
+table:first-of-type thead{display:none}
+hr{border:0;border-top:1px solid #22262C;margin:2em 0}
+.markdown-heading .anchor,.octicon{display:none}
+</style>
+</head>
+<body><main>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png"><img src="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png" alt="Orbit Trust logo" style="max-width: 100%;"></a></p>
+<h1 dir="auto">Orbit Trust</h1>
+<p dir="auto"><strong>A web of trust on Soroban: real people vouch for real people, so airdrops and polls can keep bot farms out with one contract call.</strong></p>
+<h2 dir="auto">Live links</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Web app (live on Stellar testnet)</strong></td>
+<td><a href="https://orbit.zerobots.network" rel="nofollow">https://orbit.zerobots.network</a></td>
+</tr>
+<tr>
+<td><strong>Source (MIT)</strong></td>
+<td><a href="https://github.com/zero-bots/orbit-trust">https://github.com/zero-bots/orbit-trust</a></td>
+</tr>
+<tr>
+<td><strong>Testnet scenario, every tx linked</strong></td>
+<td><a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md">https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md</a></td>
+</tr>
+<tr>
+<td><strong>Deployment record</strong></td>
+<td><a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet.md">https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet.md</a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Try it in 1 minute</h2>
+<ol dir="auto">
+<li>Open <a href="https://orbit.zerobots.network" rel="nofollow">https://orbit.zerobots.network</a>. The green <strong>Live · Stellar testnet</strong> badge means the graph, poll, airdrop and activity feed are read from the deployed contracts through Soroban RPC.</li>
+<li>Paste an address into <strong>Check an address</strong>. For example bob, <code class="notranslate">GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF</code>, shows <em>trusted · 1 hop</em>, vouched for by admin and alice.</li>
+<li>Connect Freighter (set to Testnet) to vouch, claim 1 test XLM, or vote with your own testnet account. If you are not trusted, the contracts refuse the claim and the vote.</li>
+<li>Switch to <strong>Simulation</strong> and add a bot farm: 10 bots vouching for each other stay at 0 trusted. The simulation runs only in your browser and is labelled "not on chain".</li>
+</ol>
+<h2 dir="auto">The problem</h2>
+<p dir="auto">Airdrops, polls and quests get drained by bot farms: one person, hundreds of wallets. Captchas don't stop scripts, and KYC scares off real users. Soroban apps need an open, on-chain answer to one question: <strong>is this account a real person?</strong></p>
+<h2 dir="auto">How it works</h2>
+<ul dir="auto">
+<li><strong>Seeds.</strong> A few seed accounts are trusted. The admin is the first seed; there are at most 50 seeds.</li>
+<li><strong>2 trusted vouches = trusted.</strong> Any account becomes trusted once 2 trusted accounts vouch for it, as long as that puts it at most <strong>4 hops</strong> from a seed (<code class="notranslate">MAX_HOPS</code>).</li>
+<li><strong>3 vouches each.</strong> Each account can give only 3 active vouches. <code class="notranslate">unvouch</code> takes one back, and trust is withdrawn down the chain (cascade).</li>
+<li><strong>One call for other contracts.</strong> <code class="notranslate">is_trusted(addr)</code> reads one storage entry, however big the graph grows. <code class="notranslate">hops(addr)</code> gives the distance from a seed (0 for a seed, -1 when not trusted).</li>
+</ul>
+<p dir="auto"><strong>Why bot farms lose.</strong> Trust only flows out from the seeds. A ring of bots without two trusted vouchers stays at -1, however big it is. One compromised friend is never enough. Two colluding humans can lift only a bounded farm: <code class="notranslate">MAX_HOPS</code> caps it at 13 bots for two colluders at hop 1 (3 + 4 + 6 layer by layer, tested).</p>
+<h2 dir="auto">The contracts (Stellar testnet)</h2>
+<p dir="auto">3 contracts, deployed 2026-12-14 from the admin <code class="notranslate">GCAIDJHJUT2YZIHACH6DNISYJ4YZMK55LKFMEXCH4CLRDJHH5COIVLEO</code> (testnet-only key).</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Contract</th>
+<th>What it does</th>
+<th>Testnet ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Orbit Trust</strong> (<code class="notranslate">contracts/trust</code>)</td>
+<td>The web of trust: vouch, unvouch, seeds, <code class="notranslate">is_trusted</code>, <code class="notranslate">hops</code>, paginated member index</td>
+<td><a href="https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2" rel="nofollow"><code class="notranslate">CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2</code></a></td>
+</tr>
+<tr>
+<td><strong>Trusted-only airdrop</strong> (<code class="notranslate">contracts/airdrop</code>)</td>
+<td>One claim per trusted account (1 test XLM), ends 2027-03-31 00:00 UTC; the admin withdraws the leftover after the end</td>
+<td><a href="https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I" rel="nofollow"><code class="notranslate">CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I</code></a></td>
+</tr>
+<tr>
+<td><strong>Human poll</strong> (<code class="notranslate">contracts/poll</code>)</td>
+<td>One vote per trusted account, closes 2027-03-31 00:00 UTC; results stay readable</td>
+<td><a href="https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3" rel="nofollow"><code class="notranslate">CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3</code></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Any Soroban contract can use it the same way the airdrop and poll do:</p>
+<div class="highlight highlight-source-rust" dir="auto"><pre class="notranslate"><span class="pl-c1">#<span class="pl-kos">[</span>contractclient<span class="pl-kos">(</span>name = <span class="pl-s">"TrustClient"</span><span class="pl-kos">)</span><span class="pl-kos">]</span></span>
+<span class="pl-k">pub</span> <span class="pl-k">trait</span> <span class="pl-smi">Trust</span> <span class="pl-kos">{</span> <span class="pl-k">fn</span> <span class="pl-en">is_trusted</span><span class="pl-kos">(</span><span class="pl-s1">env</span><span class="pl-kos">:</span> <span class="pl-smi">Env</span><span class="pl-kos">,</span> <span class="pl-s1">addr</span><span class="pl-kos">:</span> <span class="pl-smi">Address</span><span class="pl-kos">)</span> -&gt; <span class="pl-smi">bool</span><span class="pl-kos">;</span> <span class="pl-kos">}</span>
+
+<span class="pl-c">// inside your function:</span>
+<span class="pl-k">if</span> !<span class="pl-smi">TrustClient</span><span class="pl-kos">::</span><span class="pl-en">new</span><span class="pl-kos">(</span><span class="pl-c1">&amp;</span>env<span class="pl-kos">,</span> <span class="pl-c1">&amp;</span>orbit_trust_id<span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">is_trusted</span><span class="pl-kos">(</span><span class="pl-c1">&amp;</span>who<span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-en">panic_with_error</span><span class="pl-en">!</span><span class="pl-kos">(</span><span class="pl-c1">&amp;</span>env<span class="pl-kos">,</span> <span class="pl-v">Error</span><span class="pl-kos">::</span><span class="pl-v">NotTrusted</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<h2 dir="auto">A real scenario on testnet</h2>
+<p dir="auto">The scripted scenario (<a href="https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md">testnet-demo.md</a>) ran with real transactions on 2026-12-14:</p>
+<ul dir="auto">
+<li>bob becomes trusted at 1 hop, carol at 2 hops.</li>
+<li>A 3-bot ring vouches for itself, and carol (trusted) vouches into it: the bots stay at -1.</li>
+<li>alice unvouches bob: bob <strong>and</strong> carol lose trust (cascade). Re-vouching restores both.</li>
+<li>bob claims 1 XLM from the airdrop; his second claim, a bot's claim, and an early withdraw are rejected.</li>
+<li>bob and carol vote Yes; a bot's vote is rejected.</li>
+<li>End state: 4 trusted of 7 members, poll results <code class="notranslate">[2, 0]</code>, 1 airdrop claim.</li>
+</ul>
+<h2 dir="auto">Screenshots</h2>
+<p dir="auto"><strong>Live web of trust.</strong> Seeds yellow, trusted accounts blue on rings by hops, the bot ring red.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-live.png"><img src="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-live.png" alt="Live graph" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Address check, poll and airdrop</strong>, read from the contracts.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-check-poll.png"><img src="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-check-poll.png" alt="Address check and poll" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Activity feed</strong> from contract events (<code class="notranslate">getEvents</code>), including the unvouch cascade.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-activity.png"><img src="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-activity.png" alt="Activity feed" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Simulation.</strong> A 10-bot farm in the browser: 0 of 10 bots trusted.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-simulation.png"><img src="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-simulation.png" alt="Simulation" style="max-width: 100%;"></a></p>
+<h2 dir="auto">Features</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Feature</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">is_trusted</code> in one read</td>
+<td>A test grows the graph from 4 to 303 accounts; <code class="notranslate">is_trusted</code> still reads 2 ledger entries and writes 0</td>
+</tr>
+<tr>
+<td>Incremental updates</td>
+<td>A vouch, unvouch or seed change re-evaluates only the accounts it affects; checked against a full BFS recompute on 1,500 random graph changes</td>
+</tr>
+<tr>
+<td>Bounded collusion</td>
+<td><code class="notranslate">MAX_HOPS</code> = 4: two colluders at hop 1 can lift at most 13 bots (tested)</td>
+</tr>
+<tr>
+<td>Anti-griefing voucher cap</td>
+<td>32 incoming vouchers per account; a trusted voucher evicts an untrusted one, so bots can't lock a real person out</td>
+</tr>
+<tr>
+<td>Per-account storage with TTL</td>
+<td>Persistent entries per account, extended to about 30 days on each write; empty lists are deleted</td>
+</tr>
+<tr>
+<td>Safe admin rotation</td>
+<td><code class="notranslate">set_admin</code> needs both the old and the new admin to sign</td>
+</tr>
+<tr>
+<td>Two working consumers</td>
+<td>Trusted-only airdrop (any Stellar Asset Contract token, end time, withdraw) and human poll (end time)</td>
+</tr>
+<tr>
+<td>Events</td>
+<td><code class="notranslate">Vouched</code>, <code class="notranslate">Unvouched</code>, <code class="notranslate">Trusted</code>, <code class="notranslate">Untrusted</code> (also for every cascaded account), <code class="notranslate">AdminChanged</code>, <code class="notranslate">Claimed</code>, <code class="notranslate">Withdrawn</code>, <code class="notranslate">Voted</code></td>
+</tr>
+<tr>
+<td>Web app</td>
+<td>Live graph, address check, activity feed, Freighter wallet to vouch / claim / vote, labelled in-browser simulation; one static page talking to Soroban RPC directly</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Tested against attacks</h2>
+<p dir="auto"><code class="notranslate">cargo test</code> runs 21 tests (18 trust, 2 airdrop, 1 poll), all passing:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Attack / property</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense ring of 4 bots, every bot vouching for all others</td>
+<td>all stay untrusted</td>
+</tr>
+<tr>
+<td>30-bot farm plus one trusted insider who spends all 3 vouches on bots</td>
+<td>0 bots trusted</td>
+</tr>
+<tr>
+<td>Two colluding trusted humans recruit bots layer by layer</td>
+<td>exactly 13 bots trusted, then every further recruit stays at -1</td>
+</tr>
+<tr>
+<td>A trusted bot ring loses one of its 2 seeds</td>
+<td>all 4 bots drop to -1 (termination in a cycle)</td>
+</tr>
+<tr>
+<td>1,500 random vouch / unvouch / add_seed / remove_seed steps</td>
+<td>every account's hops equal a full BFS recompute after every step</td>
+</tr>
+<tr>
+<td>30 bots fill a human's 32-voucher list</td>
+<td>the next bot gets <code class="notranslate">VouchersFull</code>; a trusted human still gets in</td>
+</tr>
+<tr>
+<td>Self-vouch, 4th vouch, duplicate vouch, 51st seed, missing signatures</td>
+<td>rejected</td>
+</tr>
+<tr>
+<td>Bot claims or votes; human claims or votes twice; claim after the end; early withdraw</td>
+<td>rejected</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">How to run locally</h2>
+<p dir="auto">Needs Rust with the <code class="notranslate">wasm32v1-none</code> target and the <a href="https://developers.stellar.org/docs/tools/cli" rel="nofollow">Stellar CLI</a> (v30+).</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">git clone https://github.com/zero-bots/orbit-trust <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> orbit-trust
+rustup target add wasm32v1-none
+stellar contract build    <span class="pl-c"><span class="pl-c">#</span> builds all three contracts (airdrop/poll tests import the trust wasm)</span>
+cargo <span class="pl-c1">test</span>                <span class="pl-c"><span class="pl-c">#</span> 21 tests</span>
+<span class="pl-c"><span class="pl-c">#</span> deploy your own copy to testnet (full commands in deployments/testnet.md)</span>
+stellar keys generate orbit-admin --network testnet --fund
+stellar contract deploy --wasm target/wasm32v1-none/release/orbit_trust.wasm \
+  --source orbit-admin --network testnet --alias orbit-trust -- --admin <span class="pl-s"><span class="pl-pds">$(</span>stellar keys address orbit-admin<span class="pl-pds">)</span></span>
+<span class="pl-c"><span class="pl-c">#</span> deploy orbit-airdrop and orbit-poll the same way, then replay the scenario:</span>
+STELLAR=stellar bash scripts/testnet-demo.sh   <span class="pl-c"><span class="pl-c">#</span> writes deployments/testnet-demo.md</span></pre></div>
+<p dir="auto">The web app is <code class="notranslate">docs/index.html</code>, a single static page: open it in a browser or serve the <code class="notranslate">docs/</code> folder.</p>
+<h2 dir="auto">Tech stack</h2>
+<ul dir="auto">
+<li><strong>Contracts:</strong> Rust, <code class="notranslate">soroban-sdk</code> 30.0.0, built for <code class="notranslate">wasm32v1-none</code> with the Stellar CLI</li>
+<li><strong>Web app:</strong> one static HTML page, <code class="notranslate">@stellar/stellar-sdk</code> 17.5.0 (Soroban RPC), <code class="notranslate">@stellar/freighter-api</code> 6.0.1, inline SVG graph, hosted on GitHub Pages</li>
+<li><strong>Network:</strong> Stellar testnet</li>
+</ul>
+<h2 dir="auto">Known limits</h2>
+<ul dir="auto">
+<li>Seeds are chosen by one admin key (rotatable). A DAO or multisig admin is the next step.</li>
+<li>A web of trust slows bot farms down; it can't stop real trusted people who sell their vouches. Two colluders can lift a bounded farm, never an unbounded one.</li>
+<li>The activity feed shows only the RPC's recent history (testnet keeps about 7 days); the scenario file keeps the permanent tx links.</li>
+</ul>
+<h2 dir="auto">Roadmap</h2>
+<ul dir="auto">
+<li>A 2–3 minute video.</li>
+<li>A multisig or DAO admin for seeds.</li>
+<li>Idea (not built): a trusted-only spend policy, so an agent can pay or unlock only for recipients where <code class="notranslate">is_trusted</code> is true.</li>
+</ul>
+<h2 dir="auto">AI use</h2>
+<p dir="auto">Built with help from Claude (code, tests and docs drafts). The developer reviewed the code, ran the tests and the testnet scenario, and checked every figure against the repo and the chain.</p>
+<hr>
+<p dir="auto">Built by the ZeroBots developer · <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></p>
+</main></body>
+</html>
