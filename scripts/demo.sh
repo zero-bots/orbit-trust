@@ -28,7 +28,8 @@ T=$(cargo test 2>&1); echo "$T" | grep -E '^test result' | sed 's/^/  /'
 P=$(echo "$T" | grep -oE '[0-9]+ passed' | awk '{s+=$1} END {print s+0}')
 echo "$T" | grep -qE '[1-9][0-9]* failed|error(\[|:)' && bad "cargo test" || ok "cargo test: $P tests passed"
 if [ -d agent ] && command -v node >/dev/null; then
-  A=$(cd agent && node --test 2>&1); echo "$A" | grep -E '^# (pass|fail)' | sed 's/^/  agent /'
+  [ -d agent/node_modules ] || (cd agent && npm install --no-fund --no-audit >/dev/null 2>&1)
+  A=$(cd agent && node --test --test-reporter=tap 2>&1); echo "$A" | grep -E '^# (pass|fail)' | sed 's/^/  agent /'
   echo "$A" | grep -q '^# fail 0' && ok "agent spend-policy tests" || bad "agent spend-policy tests"
 fi
 
@@ -84,8 +85,10 @@ refuse "Error(Contract, #1)" "demo-bot1 tries to claim" bot1 $AIR claim --who $(
 
 if [ -d agent ] && command -v node >/dev/null; then
   echo "  Agent spend policy: pay only payees trusted by this fresh contract"
-  ( cd agent && node run.ts --contract $T2 --payee $(ad bob) --payee $(ad bot1) ) | sed 's/^/  /'
-  [ "${PIPESTATUS[0]}" = 0 ] && ok "agent paid the trusted payee and refused the bot" || bad "agent spend policy run"
+  R=$(cd agent && node run.ts --contract $T2 --payee $(ad bob) --payee $(ad bot1) 2>&1); echo "$R" | sed 's/^/    /'
+  echo "$R" | grep -q "^PAID    $(ad bob)" && ok "agent paid trusted demo-bob" || bad "agent should pay demo-bob"
+  echo "$R" | grep -q "^REFUSED $(ad bot1)" && ok "agent refused untrusted demo-bot1" || bad "agent should refuse demo-bot1"
+  echo "$R" | grep -oE '^PAID .*(https://[^ ]*)' | sed -E 's/^PAID +.*→ /agent pays demo-bob /' >> "$LOG"
 fi
 
 hdr "Result"

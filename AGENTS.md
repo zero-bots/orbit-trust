@@ -13,12 +13,14 @@ The end-to-end part deploys **new** copies of the contracts with **new throwaway
 ## Requirements
 - Rust (stable) with `rustup target add wasm32v1-none`
 - Stellar CLI v30+ (`stellar`, or `STELLAR=/path/to/stellar bash scripts/demo.sh`)
+- Node.js 22.18+ (runs the TypeScript agent in `agent/` directly, no build step; `scripts/demo.sh` runs `npm install` there the first time)
 
 ## Layout
 | Path | What |
 |---|---|
 | `contracts/trust` | the web of trust (`vouch`, `unvouch`, `is_trusted`, `hops`, …) and its tests (`src/test.rs`) |
 | `contracts/airdrop`, `contracts/poll` | consumer contracts that call `is_trusted` |
+| `agent/` | trusted-only spend policy for payment agents (x402-style payment requirements) |
 | `docs/index.html` | the web app (single static page, talks to Soroban RPC directly) |
 | `deployments/` | testnet contract IDs and recorded runs with tx links |
 | `scripts/demo.sh` | the one-command demo; `scripts/testnet-demo.sh` replays the full scenario on the deployed contracts (needs the deployer key) |
@@ -27,6 +29,7 @@ The end-to-end part deploys **new** copies of the contracts with **new throwaway
 ```bash
 stellar contract build   # build all contracts (airdrop/poll tests import the trust wasm, so build before testing)
 cargo test               # contract unit + attack tests
+cd agent && node --test  # agent spend-policy tests
 ```
 
 ## Rules for changes

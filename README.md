@@ -52,6 +52,14 @@ Two working consumers ship in this repo:
 - [`contracts/airdrop`](contracts/airdrop): **trusted-only airdrop**. One claim per trusted account until an end time. After the end, or an early `close()`, the admin can `withdraw` the leftover tokens. Works with any Stellar Asset Contract token.
 - [`contracts/poll`](contracts/poll): **human poll**. One vote per trusted account until an end time. Results stay readable after it closes.
 
+## Trusted-only spend policy for payment agents (x402)
+[`agent/`](agent) is a small TypeScript payment agent. Before it pays or releases funds to an address, it reads the deployed Orbit Trust contract on testnet and pays **only payees that are trusted within a hop threshold**. Everything else is refused and no money moves.
+- [`agent/policy.ts`](agent/policy.ts): the gate, `decide(paymentRequired, policy, hopsOf)`. It takes an **x402 v2 `PaymentRequired`** (the body of a paid API's HTTP 402 answer) and picks the `exact` option on `stellar:testnet` in an allowed token. It enforces a per-payment cap, then reads `hops(payTo)` from Orbit Trust. It fails closed: a bad amount, unknown token or failed trust lookup means no payment. 7 tests: `cd agent && node --test`.
+- [`agent/run.ts`](agent/run.ts): a fresh Friendbot-funded demo agent pays the allowed payees with a real SEP-41 `transfer` of native test XLM.
+- Recorded run: [deployments/agent-spend-policy.md](deployments/agent-spend-policy.md). Demo bob (1 hop) was paid ([tx](https://stellar.expert/explorer/testnet/tx/695063be312e1583c8474226b04a53fe0833203907a394a75e422b75b4ed8b54)), demo carol (2 hops, over a 1-hop policy) and demo bot1 (untrusted) were refused.
+
+**What part of x402 this covers (honest):** the payer-side policy over x402 v2 payment requirements (`scheme`, `network`, `asset`, `amount`, `payTo`), plus settlement as a real on-chain SEP-41 transfer. **Not covered:** the HTTP round trip (the 402 body is built locally to stand in for a paid API) and facilitator `/verify` / `/settle` with a signed Soroban auth entry. We pay directly because the public testnet facilitators default to testnet USDC, which needs a trustline and a faucet. The gate is one function, so it can run before `@x402/stellar`'s client signs: `decide()` first, then sign only when it returns `pay: true`.
+
 ## Contract API
 **Orbit Trust (`contracts/trust`)**
 | Function | Who | What |
@@ -120,7 +128,9 @@ STELLAR=stellar bash scripts/testnet-demo.sh   # writes deployments/testnet-demo
 - [x] Web app: Varial (formerly Freighter) wallet, vouch / claim / vote, address check, live graph, labelled simulation
 - [x] v2: per-account storage, incremental updates with `MAX_HOPS`, anti-griefing voucher cap, admin rotation, paginated member index, airdrop end/withdraw, poll end, event feed, SRI on CDN scripts
 - [ ] 2–3 minute video
-- Idea (not built): a third consumer for agents and payments, a **trusted-only spend policy**. Examples are a smart-account policy or an x402-style paywall that only lets an agent pay or unlock for recipients where `is_trusted` is true, so payment bots can't be farmed by sybil accounts.
+- [x] Trusted-only spend policy for payment agents (x402 v2 payment requirements), with a real testnet payment
+- [x] AGENTS.md and one-command demo (`bash scripts/demo.sh`)
+- Next: run the same gate as an on-chain smart-account policy, so the account itself refuses to pay untrusted addresses
 
 ## License
 MIT. Made by the ZeroBots developer (contact@zerobots.network). Same idea as our Vouchbook entry on Gno, written fresh in Rust for Soroban during this hackathon.

@@ -1,0 +1,9 @@
+{
+  "name": "orbit-trust-agent",
+  "private": true,
+  "type": "module",
+  "description": "Trusted-only spend policy for payment agents: pay an x402 payTo only if Orbit Trust says it is trusted",
+  "scripts": { "test": "node --test", "start": "node run.ts" },
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "@stellar/stellar-sdk": "17.5.0" }
+}
