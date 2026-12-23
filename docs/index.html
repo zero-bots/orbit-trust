@@ -240,15 +240,18 @@ async function loadEvents() {
 }
 const refresh = () => Promise.all([loadLive(), loadConsumers().then(loadEvents)]);
 
-$("check").onclick = async () => {
+// Check an address; `first` = the example result shown on load (not remembered in the graph's extra list).
+async function check(first) {
   const a = $("q").value.trim(); if (!S.StrKey.isValidEd25519PublicKey(a)) { $("qres").textContent = "That isn't a valid G… address."; return; }
   $("qres").textContent = "Checking…";
   try {
     const [h, v] = await Promise.all([read("trust", "hops", addr(a)), read("trust", "vouchers", addr(a))]);
-    $("qres").innerHTML = pill(h) + ` · vouched for by ${v.length}: <span class="mono">${v.map(x => esc(who(x))).join(", ") || "nobody"}</span>`;
-    extra.add(a); localStorage.setItem("orbit-extra", JSON.stringify([...extra].slice(-20))); loadLive();
+    $("qres").innerHTML = (first ? `Example: demo account <b>${esc(who(a))}</b> from the scripted scenario · ` : "") + pill(h) + ` · vouched for by ${v.length}: <span class="mono">${v.map(x => esc(who(x))).join(", ") || "nobody"}</span>`
+      + `<br>Read live from <a href="https://stellar.expert/explorer/testnet/contract/${IDS.trust}" target="_blank" rel="noopener">the Orbit Trust contract on stellar.expert</a> · <a href="https://stellar.expert/explorer/testnet/account/${esc(a)}" target="_blank" rel="noopener">this account</a>`;
+    if (!first) { extra.add(a); localStorage.setItem("orbit-extra", JSON.stringify([...extra].slice(-20))); loadLive(); }
   } catch (e) { $("qres").textContent = "Couldn't reach testnet RPC: " + (e.message || e); }
-};
+}
+$("check").onclick = () => check(false);
 
 $("connect").onclick = async () => {
   try {
@@ -321,6 +324,7 @@ function mode(d) {
 }
 $("tab-live").onclick = () => mode(false); $("tab-demo").onclick = () => mode(true);
 refresh();
+$("q").value = "GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF"; check(true); // demo bob: a real live result on first load, not an empty form
 </script>
 </body>
 </html>
