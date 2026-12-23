@@ -146,9 +146,9 @@ The web app is `docs/index.html`, a single static page: open it in a browser or 
 
 ## Roadmap
 
-- A 2–3 minute video.
+- The HTTP 402 round trip and facilitator settlement for the payment agent.
 - A multisig or DAO admin for seeds.
-- Idea (not built): a trusted-only spend policy, so an agent can pay or unlock only for recipients where `is_trusted` is true.
+- More uses of the trusted-only policy, such as unlocking content, not only payments.
 
 ## AI use
 

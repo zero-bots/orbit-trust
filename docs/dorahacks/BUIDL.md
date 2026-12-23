@@ -29,7 +29,7 @@ Hackathon: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
 - [x] Testnet deploy + a real scenario (bot ring stays untrusted, bot claim/vote rejected): https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md
 - [x] Airdrop + poll consumer contracts
 - [x] Web app with Varial (formerly Freighter) wallet (vouch / claim / vote), live graph, on-chain activity feed and a labelled simulation: https://orbit.zerobots.network
-- [ ] 2–3 minute video
+- [x] Demo video (2 min): https://youtu.be/NC2DObykWjs
 
 All code is written during the hackathon window. Same idea as our Vouchbook entry on Gno, written fresh in Rust for Soroban.
 
