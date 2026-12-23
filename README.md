@@ -6,6 +6,8 @@
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Live on Stellar testnet: see [deployments/testnet.md](deployments/testnet.md).
 
+**Demo video (2 min):** https://youtu.be/NC2DObykWjs
+
 **Web app:** https://orbit.zerobots.network: live graph, address check, on-chain activity feed, Varial wallet (formerly Freighter) to vouch / claim / vote, and a clearly labelled in-browser simulation. Source: [`docs/index.html`](docs/index.html), a single static page that talks to Soroban RPC directly.
 
 ## Where to see each judging criterion
@@ -135,7 +137,7 @@ STELLAR=stellar bash scripts/testnet-demo.sh   # writes deployments/testnet-demo
 - [x] Trusted-only airdrop and human poll consumers
 - [x] Web app: Varial (formerly Freighter) wallet, vouch / claim / vote, address check, live graph, labelled simulation
 - [x] v2: per-account storage, incremental updates with `MAX_HOPS`, anti-griefing voucher cap, admin rotation, paginated member index, airdrop end/withdraw, poll end, event feed, SRI on CDN scripts
-- [ ] 2–3 minute video
+- [x] Demo video (2 min): https://youtu.be/NC2DObykWjs
 - [x] Trusted-only spend policy for payment agents (x402 v2 payment requirements), with a real testnet payment
 - [x] AGENTS.md and one-command demo (`bash scripts/demo.sh`)
 - Next: run the same gate as an on-chain smart-account policy, so the account itself refuses to pay untrusted addresses

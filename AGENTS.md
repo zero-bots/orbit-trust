@@ -4,7 +4,7 @@ Instructions for AI coding agents and judges who want to build, test and run Orb
 
 ## One command
 ```bash
-bash scripts/demo.sh            # build + tests + live read + fresh end-to-end run on Stellar testnet (about 2-3 min)
+bash scripts/demo.sh            # build + tests + live read + fresh end-to-end run on Stellar testnet (about 5 min on a cold clone, 2 min after)
 OFFLINE=1 bash scripts/demo.sh  # build + tests only (no network needed)
 ```
 It prints `PASS` / `FAIL` per check, every transaction as a stellar.expert link, and exits non-zero if anything fails.
