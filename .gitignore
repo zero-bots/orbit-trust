@@ -3,3 +3,4 @@ target/
 agent_config.yaml
 .env
 test_snapshots/
+.demo/
