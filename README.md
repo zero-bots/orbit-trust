@@ -8,10 +8,18 @@ Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hac
 
 **Web app:** https://orbit.zerobots.network: live graph, address check, on-chain activity feed, Varial wallet (formerly Freighter) to vouch / claim / vote, and a clearly labelled in-browser simulation. Source: [`docs/index.html`](docs/index.html), a single static page that talks to Soroban RPC directly.
 
+## Where to see each judging criterion
+| Criterion | Where to see it |
+|---|---|
+| **Working product (30)** | `bash scripts/demo.sh` ([AGENTS.md](AGENTS.md)): builds, runs 21 contract tests + 7 agent tests, reads the live contract, then deploys fresh contracts with new Friendbot demo accounts and checks every step on testnet, printing tx links. Live web app: https://orbit.zerobots.network. Deployed IDs: [deployments/testnet.md](deployments/testnet.md). Full scenario with tx links: [deployments/testnet-demo.md](deployments/testnet-demo.md) |
+| **Innovation (25)** | Sybil resistance as a one-call Soroban primitive (`is_trusted`, 1 storage read), with an incremental trust update checked against a full BFS recompute ([`contracts/trust/src/lib.rs`](contracts/trust/src/lib.rs) `update()`). Trusted-only spend policy for payment agents over x402 v2 payment requirements ([`agent/policy.ts`](agent/policy.ts)), real payment: [tx 695063be…](https://stellar.expert/explorer/testnet/tx/695063be312e1583c8474226b04a53fe0833203907a394a75e422b75b4ed8b54) |
+| **Market fit (25)** | Who uses it: airdrop and quest runners ([`contracts/airdrop`](contracts/airdrop)), DAO / community polls ([`contracts/poll`](contracts/poll)), agent and x402 payment flows that must not pay sybil farms ([`agent/`](agent), [deployments/agent-spend-policy.md](deployments/agent-spend-policy.md)). Integration cost: one cross-contract call (see "Use it from your contract") |
+| **Code quality (20)** | About 340 lines of trust contract with typed errors, events, per-account storage and TTL handling; attack and property tests in [`contracts/trust/src/test.rs`](contracts/trust/src/test.rs) (bot rings, a 30-bot farm, a bounded 2-colluder farm, 1,500 random steps vs BFS, storage footprint); agent policy is one pure, fail-closed function with tests ([`agent/policy.test.ts`](agent/policy.test.ts)) |
+
 ## Judge in 60 seconds
 1. Open https://orbit.zerobots.network. The green **Live · Stellar testnet** badge means the graph, poll, airdrop and activity feed come from the deployed contracts. Seeds are yellow, trusted accounts blue on rings by hops, and the bot ring red.
 2. Open [deployments/testnet-demo.md](deployments/testnet-demo.md): every step of the scripted scenario has a tx link. bob gets trusted at 1 hop and carol at 2. The bot ring, even with one trusted friend inside, stays at -1. Unvouching bob cascades to carol and re-vouching restores both. Bot claim, bot vote, double claim and early withdraw are rejected.
-3. Run `stellar contract build && cargo test` to run 21 tests, including 1,500 random graph changes checked against a full BFS recompute and a 2-colluder farm bounded at 13 bots.
+3. Run `bash scripts/demo.sh` (or just `stellar contract build && cargo test` for the 21 contract tests), including 1,500 random graph changes checked against a full BFS recompute and a 2-colluder farm bounded at 13 bots.
 4. Read [`contracts/trust/src/lib.rs`](contracts/trust/src/lib.rs) (about 340 lines). `update()` is the incremental algorithm, and its doc comment has the correctness and termination argument.
 
 ## The problem
