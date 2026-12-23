@@ -6,7 +6,7 @@
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Live on Stellar testnet: see [deployments/testnet.md](deployments/testnet.md).
 
-**Web app:** https://orbit.zerobots.network: live graph, address check, on-chain activity feed, Freighter wallet to vouch / claim / vote, and a clearly labelled in-browser simulation. Source: [`docs/index.html`](docs/index.html), a single static page that talks to Soroban RPC directly.
+**Web app:** https://orbit.zerobots.network: live graph, address check, on-chain activity feed, Varial wallet (formerly Freighter) to vouch / claim / vote, and a clearly labelled in-browser simulation. Source: [`docs/index.html`](docs/index.html), a single static page that talks to Soroban RPC directly.
 
 ## Judge in 60 seconds
 1. Open https://orbit.zerobots.network. The green **Live · Stellar testnet** badge means the graph, poll, airdrop and activity feed come from the deployed contracts. Seeds are yellow, trusted accounts blue on rings by hops, and the bot ring red.
@@ -117,7 +117,7 @@ STELLAR=stellar bash scripts/testnet-demo.sh   # writes deployments/testnet-demo
 ## Roadmap
 - [x] Core contract, attack tests, testnet deploy with a real scenario
 - [x] Trusted-only airdrop and human poll consumers
-- [x] Web app: Freighter wallet, vouch / claim / vote, address check, live graph, labelled simulation
+- [x] Web app: Varial (formerly Freighter) wallet, vouch / claim / vote, address check, live graph, labelled simulation
 - [x] v2: per-account storage, incremental updates with `MAX_HOPS`, anti-griefing voucher cap, admin rotation, paginated member index, airdrop end/withdraw, poll end, event feed, SRI on CDN scripts
 - [ ] 2–3 minute video
 - Idea (not built): a third consumer for agents and payments, a **trusted-only spend policy**. Examples are a smart-account policy or an x402-style paywall that only lets an agent pay or unlock for recipients where `is_trusted` is true, so payment bots can't be farmed by sybil accounts.

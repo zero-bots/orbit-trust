@@ -17,7 +17,7 @@
 
 1. Open https://orbit.zerobots.network. The green **Live · Stellar testnet** badge means the graph, poll, airdrop and activity feed are read from the deployed contracts through Soroban RPC.
 2. Paste an address into **Check an address**. For example bob, `GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF`, shows *trusted · 1 hop*, vouched for by admin and alice.
-3. Connect Freighter (set to Testnet) to vouch, claim 1 test XLM, or vote with your own testnet account. If you are not trusted, the contracts refuse the claim and the vote.
+3. Connect Varial (formerly Freighter, set to Testnet) to vouch, claim 1 test XLM, or vote with your own testnet account. If you are not trusted, the contracts refuse the claim and the vote.
 4. Switch to **Simulation** and add a bot farm: 10 bots vouching for each other stay at 0 trusted. The simulation runs only in your browser and is labelled "not on chain".
 
 ## The problem
@@ -96,7 +96,7 @@ The scripted scenario ([testnet-demo.md](https://github.com/zero-bots/orbit-trus
 | Safe admin rotation | `set_admin` needs both the old and the new admin to sign |
 | Two working consumers | Trusted-only airdrop (any Stellar Asset Contract token, end time, withdraw) and human poll (end time) |
 | Events | `Vouched`, `Unvouched`, `Trusted`, `Untrusted` (also for every cascaded account), `AdminChanged`, `Claimed`, `Withdrawn`, `Voted` |
-| Web app | Live graph, address check, activity feed, Freighter wallet to vouch / claim / vote, labelled in-browser simulation; one static page talking to Soroban RPC directly |
+| Web app | Live graph, address check, activity feed, Varial (formerly Freighter) wallet to vouch / claim / vote, labelled in-browser simulation; one static page talking to Soroban RPC directly |
 
 ## Tested against attacks
 

@@ -79,8 +79,8 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
       <div class="row"><input id="q" placeholder="G… address" aria-label="Stellar address" autocomplete="off" spellcheck="false"><button class="btn ghost" id="check" style="flex:0 0 auto">Check</button></div>
       <div id="qres" class="mute" aria-live="polite"></div>
       <h3 style="margin-top:16px">Your account</h3>
-      <div id="me" class="mute">Connect Freighter (set to Testnet) to vouch, claim and vote with your own testnet account.</div>
-      <div class="row"><button class="btn" id="connect">Connect Freighter</button></div>
+      <div id="me" class="mute">Connect <a href="https://varialwallet.com/" target="_blank" rel="noopener">Varial</a> (formerly Freighter, set to Testnet) to vouch, claim and vote with your own testnet account.</div>
+      <div class="row"><button class="btn" id="connect">Connect Varial</button></div>
       <div id="acts" hidden>
         <div class="row"><input id="to" placeholder="Address to vouch for" aria-label="Address to vouch for" autocomplete="off" spellcheck="false"></div>
         <div class="row"><button class="btn" id="vouch">Vouch</button><button class="btn ghost" id="unvouch">Unvouch</button></div>
@@ -252,16 +252,16 @@ $("check").onclick = async () => {
 
 $("connect").onclick = async () => {
   try {
-    if (!F || !(await F.isConnected()).isConnected) { $("status").innerHTML = 'Install <a href="https://www.freighter.app/" target="_blank" rel="noopener">Freighter</a> and switch it to Testnet.'; return; }
+    if (!F || !(await F.isConnected()).isConnected) { $("status").innerHTML = 'Install <a href="https://varialwallet.com/" target="_blank" rel="noopener">Varial</a> (formerly Freighter) and switch it to Testnet.'; return; }
     const r = await F.requestAccess(); if (r.error) throw new Error(r.error.message || r.error);
     me = r.address; const h = await read("trust", "hops", addr(me));
     $("me").innerHTML = `<span class="mono">${short(me)}</span> · ${pill(h)}${h < 0 ? " · ask 2 trusted people to vouch for you" : ""}`;
     $("acts").hidden = false; $("connect").hidden = true; loadLive();
-  } catch (e) { $("status").textContent = "Freighter: " + (e.message || e); }
+  } catch (e) { $("status").textContent = "Varial: " + (e.message || e); }
 };
 
 async function send(c, fn, args, what) {
-  $("status").textContent = what + "… sign in Freighter";
+  $("status").textContent = what + "… sign in Varial";
   try {
     const acct = await server.getAccount(me);
     let tx = new S.TransactionBuilder(acct, { fee: S.BASE_FEE, networkPassphrase: PASS }).addOperation(new S.Contract(IDS[c]).call(fn, ...args)).setTimeout(60).build();
