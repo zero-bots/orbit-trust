@@ -8,9 +8,15 @@
 <link rel="icon" href="dorahacks/logo.svg">
 <meta property="og:image" content="https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png">
 <style>
+@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(fonts/space-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:600 700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
 :root{--bg:#0B1020;--card:#131a30;--line:#25304f;--ink:#e9edf7;--mute:#9aa6c4;--sun:#FDDA24;--orb:#7C9BFF;--ok:#4ade80;--bad:#f87171}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:var(--orb)}main{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+/* calm line background: slow orbit rings, fixed behind the page */
+.orbits{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.orbits svg{position:absolute;left:50%;top:38%;width:1800px;height:1800px;transform:translate(-50%,-50%);animation:spin 240s linear infinite;opacity:.55}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.orbits svg{animation:none}}
+a{color:var(--orb)}main{max-width:1240px;margin:0 auto;padding:24px 18px 60px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header img{width:44px;height:44px}
 header h1{font-size:22px;margin:0}
 .badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
@@ -18,7 +24,7 @@ header h1{font-size:22px;margin:0}
 .badge.live{background:#12351f;color:var(--ok)}.badge.demo{background:#3b2f00;color:var(--sun)}.badge.down{background:#3a1515;color:var(--bad)}
 .hero{margin:28px 0 18px}.hero h2{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 10px}.hero p{color:var(--mute);max-width:720px;margin:0}
 .switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.switch>span{color:var(--mute);font-size:14px}
-.switch button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+.switch button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;min-height:40px;font-family:inherit}
 .switch button[aria-pressed=true]{background:var(--orb);color:#0B1020;border-color:var(--orb);font-weight:600}
 .stats{color:var(--mute);font-size:14px;margin-left:auto}
 .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{margin-left:0;width:100%}}
@@ -26,7 +32,7 @@ header h1{font-size:22px;margin:0}
 .banner{background:#3b2f00;border:1px solid var(--sun);color:#ffe98a;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
 input,select{width:100%;min-width:0;background:#0d1326;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
 .row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1;min-width:0}
-.btn{background:var(--sun);color:#0B1020;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:600}
+.btn{min-height:40px;background:var(--sun);color:#0B1020;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .pill.ok{background:#12351f;color:var(--ok)}.pill.bad{background:#3a1515;color:var(--bad)}.pill.seed{background:#3b2f00;color:var(--sun)}
@@ -42,6 +48,7 @@ footer{margin-top:30px;color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
+<div class="orbits" aria-hidden="true"><svg viewBox="0 0 1800 1800"><circle cx="900" cy="900" r="220" fill="none" stroke="#7C9BFF" stroke-opacity="0.1" stroke-width="1" /><circle cx="900" cy="900" r="380" fill="none" stroke="#7C9BFF" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="2 10"/><circle cx="900" cy="900" r="560" fill="none" stroke="#7C9BFF" stroke-opacity="0.07" stroke-width="1" /><circle cx="900" cy="900" r="760" fill="none" stroke="#7C9BFF" stroke-opacity="0.05" stroke-width="1" stroke-dasharray="2 14"/><circle cx="900" cy="900" r="880" fill="none" stroke="#7C9BFF" stroke-opacity="0.04" stroke-width="1" /><circle cx="1120" cy="900" r="3" fill="#FDDA24" fill-opacity=".35"/><circle cx="900" cy="520" r="2.5" fill="#7C9BFF" fill-opacity=".4"/><circle cx="340" cy="900" r="2.5" fill="#7C9BFF" fill-opacity=".3"/></svg></div>
 <main>
 <header>
   <img src="dorahacks/logo.svg" alt="">

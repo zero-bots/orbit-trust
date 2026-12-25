@@ -2,6 +2,8 @@
 
 # Orbit Trust
 
+[![CI](https://github.com/zero-bots/orbit-trust/actions/workflows/ci.yml/badge.svg)](https://github.com/zero-bots/orbit-trust/actions/workflows/ci.yml)
+
 **A web of trust on Soroban. Real people vouch for real people, so airdrops and polls can keep bot farms out with one contract call.**
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Live on Stellar testnet: see [deployments/testnet.md](deployments/testnet.md).
