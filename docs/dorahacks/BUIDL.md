@@ -10,4 +10,5 @@
 - **Logo:** https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png
 - **Contact:** contact@zerobots.network
 - **Description:** [DESCRIPTION.md](DESCRIPTION.md)
-- **Images:** [docs/shots](../shots): `cover.png`, `agent.png`, `lab.png`, `phones.png`
+- **Moving images:** [motion](motion): `hero`, `how`, `app`, `agent`, `proof`
+- **Still images:** [docs/shots](../shots): `cover.png`, `agent.png`, `lab.png`, `phones.png`
