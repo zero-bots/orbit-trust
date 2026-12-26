@@ -24,3 +24,16 @@ jobs:
       # airdrop/poll tests import the trust wasm, so build first
       - run: stellar contract build
       - run: cargo test
+  javascript:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [agent, sdk, mcp]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix sdk
+      - run: npm ci --prefix ${{ matrix.dir }}
+      - run: npm test --prefix ${{ matrix.dir }}

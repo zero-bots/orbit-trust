@@ -1,0 +1,12 @@
+{
+  "name": "orbit-trust-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lets an AI assistant ask Orbit Trust about a Stellar address",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "orbit-trust-mcp": "server.js" },
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.3", "orbit-trust": "file:../sdk", "zod": "^4.0.0" }
+}

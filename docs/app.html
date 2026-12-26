@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://friendbot.stellar.org http://localhost:8000; base-uri 'none'; form-action 'none'">
+<title>Orbit Trust app: check an address on Stellar</title>
+<meta name="description" content="Check one address or a whole list, see who vouches for whom, and vouch with your own wallet. Stellar testnet.">
+<meta name="theme-color" content="#DDE4FF"><meta name="apple-mobile-web-app-title" content="Orbit Trust">
+<meta property="og:title" content="Orbit Trust app"><meta property="og:description" content="Check an address before you pay it."><meta property="og:image" content="https://orbit.zerobots.network/img/share-orbit-1.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="dorahacks/logo.svg"><link rel="apple-touch-icon" href="img/icon-192.png"><link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="css/site.css">
+<script defer src="vendor/stellar-sdk-17.5.0.min.js"></script><script defer src="vendor/freighter-api-6.0.1.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body class="app"><div class="wrap shell">
+<nav class="rail" aria-label="App">
+  <a class="brand" href="./"><img src="dorahacks/logo.svg" alt="">Orbit Trust</a>
+  <a class="tab" href="#check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20.500 20.500 16 16M8.500 11l2 2 3.500-4"/></svg>Check</a>
+  <a class="tab" href="#pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 6.500 17.500 12 12 17.500M20.500 5v14"/></svg>Pay</a>
+  <a class="tab" href="#agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="8.500" width="15" height="11" rx="3"/><path d="M12 8.500V4.500M9.500 13.500v1.500M14.500 13.500v1.500"/></svg>Agent</a>
+  <a class="tab" href="#web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.200"/><circle cx="18.400" cy="5.700" r="2.200" fill="currentColor"/></svg>Web</a>
+  <a class="tab" href="#lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M8 15h8"/></svg>Lab</a>
+  <a class="tab" href="#you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg>You</a>
+  <a class="tab wide" href="play.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500l2.500 5.300 5.800.7-4.300 4 1.200 5.700L12 16.400l-5.200 2.800L8 13.500l-4.300-4 5.800-.7z"/></svg>Play</a>
+  <p class="foot">Stellar testnet. Test money only.<br><a href="docs.html">Docs</a>, <a href="judge.html">3-minute tour</a> and <a href="./">home</a></p>
+</nav>
+<main>
+<a class="brand mob" href="./"><img src="dorahacks/logo.svg" alt="">Orbit Trust</a>
+<section class="view" id="v-check"><nav class="seg" aria-label="Check"><a href="#check" aria-current="page">One address</a><a href="#batch">A list</a></nav><h1>Check an address</h1><p class="lead">Paste who you’re about to pay. The answer comes straight from the contract.</p>
+  <form class="field" id="f-check"><input id="q" aria-label="Stellar address" placeholder="G… or C…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn solid">Check</button></form>
+  <div class="row"><button class="btn small" id="paste">Paste and check</button><button class="btn small" id="scan">Scan a code</button><button class="btn small" id="large" aria-pressed="false">Large text</button></div>
+  <div class="row" style="font-size:16px">Try a test account: <button class="btn small" data-try="bob">Bob</button><button class="btn small" data-try="carol">Carol</button><button class="btn small" data-try="bot 1">Bot 1</button></div>
+  <div id="out" aria-live="polite"></div>
+  <div class="box" id="book" style="margin-top:18px" hidden><h2>Your people and past checks</h2><p id="book-say" role="status">Kept on this device only.</p><ul class="people" id="book-list"></ul><div class="row"><button class="btn small solid" id="recheck">Check them all again</button><button class="btn small" id="wipe">Clear everything</button></div></div></section>
+<section class="view" id="v-pay" hidden><h1>Pay with your eyes open</h1><p class="lead">You see who stands behind an address before you sign, and the contract checks again when the money moves. Test money only.</p>
+  <div id="receipt" aria-live="polite"></div>
+  <div id="pay-forms"><p class="tip-in" id="p-from" hidden>These details came from a payment link. Check that they match what you agreed.</p>
+  <div class="two"><form class="box" id="p-form"><h2>Send a payment</h2>
+    <label>To<input id="p-to" list="p-who" placeholder="G… or C…" autocomplete="off" spellcheck="false"></label><datalist id="p-who"></datalist>
+    <div class="pair"><label>Amount in test XLM<input id="p-amount" inputmode="decimal" placeholder="5" autocomplete="off"></label><label>Allow up to<select id="p-max"><option value="4">4 hops</option><option value="3">3 hops</option><option value="2">2 hops</option><option value="1">1 hop</option><option value="0">seeds only</option></select></label></div>
+    <label>Note for yourself<input id="p-note" maxlength="80" placeholder="Rent, October" autocomplete="off"></label>
+    <div class="row"><button class="btn solid">Review it</button><button class="btn" type="button" id="p-scan">Scan a code</button></div></form>
+  <form class="box" id="g-form"><h2>Get paid</h2>
+    <label>Your address<input id="g-to" placeholder="G…" autocomplete="off" spellcheck="false"></label>
+    <div class="pair"><label>Amount, if fixed<input id="g-amount" inputmode="decimal" placeholder="12.50" autocomplete="off"></label><label>What it’s for<input id="g-note" maxlength="80" placeholder="Logo design" autocomplete="off"></label></div>
+    <div class="row"><button class="btn solid">Make a link and QR code</button></div><div id="g-out"></div></form></div>
+  <div id="p-out" aria-live="polite"></div>
+  <div class="box" style="margin-top:18px"><h2>Pay a whole list</h2><p>Up to 20 people in one transaction. One line per person: address, amount, name. A CSV file from Excel works too.</p>
+    <textarea id="m-list" aria-label="Payment list" spellcheck="false" placeholder="GDRF…TLBQF, 3, Bob" style="margin-top:14px"></textarea>
+    <div class="row"><button class="btn solid" id="m-check">Check the list</button><button class="btn" id="m-sample">Try an example</button><label class="btn filebtn">Open a CSV file<input type="file" id="m-file" accept=".csv,.txt,text/csv,text/plain"></label><label class="inl">Allow up to <select id="m-max"><option value="4">4 hops</option><option value="3">3 hops</option><option value="2">2 hops</option><option value="1">1 hop</option></select></label></div><div id="m-out" aria-live="polite"></div></div>
+  <div class="box" id="p-past" style="margin-top:18px" hidden><h2>Your payments</h2><ul class="people" id="p-list"></ul><div class="row"><button class="btn small" id="p-csv">Download for your accountant</button></div></div></div></section>
+<section class="view" id="v-agent" hidden><h1>Give an agent money, not trust</h1><p class="lead">An Agent Wallet is a contract that holds your money. Your agent can spend it only inside your rules, and only on people the web knows, whatever it was talked into.</p>
+  <div class="two"><div class="box"><h2>1. You are the owner</h2><div id="a-sign"></div>
+    <label style="margin-top:18px">Say it in your own words<input id="a-words" placeholder="People I know, 5 at a time, 10 a day, 2 the first time" autocomplete="off"></label>
+    <div class="pair"><label>One payment<input id="a-one" inputmode="decimal" value="5"></label><label>A whole day<input id="a-day" inputmode="decimal" value="10"></label></div>
+    <div class="pair"><label>First time with someone<input id="a-first" inputmode="decimal" value="2"></label><label>Distance<select id="a-hops"><option value="0">seeds only</option><option value="1">1 hop</option><option value="2" selected>2 hops</option><option value="3">3 hops</option><option value="4">4 hops</option></select></label></div>
+    <div class="row"><button class="btn solid" id="a-make" disabled>Make the wallet</button></div><p class="status" id="a-say" role="status"></p>
+    <div id="a-owner" hidden><h2>What only you can do</h2><p>Approve the payment chosen on the other side once, even to a stranger. Stop the agent. Or take your money out.</p><div class="row"><button class="btn" id="a-ok">Approve this one</button><button class="btn" id="a-pause">Pause everything</button><button class="btn" id="a-back">Take the money back</button></div></div></div>
+  <div class="panel dark"><div id="a-state"><p class="note">Your agent’s wallet will appear here with 30 test XLM in it.</p></div>
+    <div id="a-play" hidden><h2>2. Now play the agent</h2><div class="pair"><label>Pay<select id="a-to"></select></label><label>Amount<input id="a-amount" inputmode="decimal" value="2"></label></div><input id="a-other" aria-label="Another address" placeholder="G… or C…" autocomplete="off" spellcheck="false" style="margin-top:12px" hidden>
+      <div class="row"><button class="btn sun" id="a-pay">Agent, pay</button></div><p class="status" id="a-say2" role="status"></p></div>
+    <ul class="feed" id="a-feed" data-fresh="1"><li><i class="dot" style="opacity:.3"></i><span>Try to pay Bot 1, or pay Bob 5 the first time. The contract will say why not.</span></li></ul></div></div></section>
+<section class="view" id="v-batch" hidden><nav class="seg" aria-label="Check"><a href="#check">One address</a><a href="#batch" aria-current="page">A list</a></nav><h1>Check a list</h1><p class="lead">Paste a payout list, a snapshot or a spreadsheet column. Every address in it is checked, up to 200 at a time.</p>
+  <div class="box"><textarea id="many" aria-label="Addresses" spellcheck="false" placeholder="One address per line. Extra columns are fine."></textarea>
+  <div class="row"><button class="btn solid" id="run">Check the list</button><button class="btn" id="sample">Use the test accounts</button><label style="display:flex;align-items:center;gap:10px">Allow up to <select id="reach" style="width:auto"><option value="4">4 hops</option><option value="3">3 hops</option><option value="2">2 hops</option><option value="1">1 hop</option><option value="0">seeds only</option></select></label></div><p class="status" id="many-status" role="status"></p></div>
+  <div class="box" id="many-out" hidden></div></section>
+<section class="view" id="v-web" hidden><h1>The web of trust</h1><p class="lead" id="web-sum">Reading the contract…</p>
+  <div class="web"><div class="stage"><canvas id="graph" role="img" aria-label="Web of trust"></canvas><p class="source" id="web-src">Connecting to Stellar testnet…</p><div class="row mid"><button class="btn small solid" id="replay">Replay how it grew</button><button class="btn small" id="poster">Save as a picture</button></div></div>
+  <div class="box"><h2>Accounts</h2><p id="if-say" role="status">Pick “What if” to see who would fall out if this account lost a vouch. It’s a preview, nothing is sent.</p><ul class="people log" id="members"></ul></div></div>
+  <div class="box" style="margin-top:18px"><h2>Activity</h2><p class="status" id="act-src" style="margin:0 0 6px"></p><ul class="people log" id="events"></ul></div></section>
+<section class="view" id="v-lab" hidden><h1>Attack lab</h1><p class="lead">Deploy your own web of trust on testnet, send in three bots and see whether they get paid. No wallet needed.</p><div id="lab-root"></div></section>
+<section class="view" id="v-you" hidden><h1>Your account</h1><p class="lead">Use a test account, or your own wallet set to Testnet, to vouch, vote or ask for a vouch.</p>
+  <div class="box" id="connect-box"><h2>Choose an account</h2><p>Varial is the new name of the Freighter wallet. Orbit Trust sees your public address and asks you to sign each action.</p><div id="y-sign" style="margin-top:16px"></div><div class="row"><a class="btn small" href="https://varialwallet.com/">Get Varial</a></div></div>
+  <div id="mine" hidden><div id="me"></div>
+    <div class="box" style="margin-top:18px"><h2>Ask for a vouch</h2><p>Send this link to two people who know you, or let them scan it when you meet. It opens with your address filled in.</p><div id="invite"></div></div>
+    <div class="box" style="margin-top:18px"><h2>Vouch for someone</h2><p>You have three vouches. Give them to people you’d pay without thinking twice.</p><div class="field" style="margin-top:14px"><input id="to" aria-label="Address to vouch for" placeholder="G…" spellcheck="false" autocomplete="off"></div><div class="row"><button class="btn solid" id="vouch">Vouch</button><button class="btn" id="unvouch">Take back a vouch</button></div></div>
+    <div class="box"><h2>Trusted-only demos</h2><p id="question">Reading the poll…</p><div class="row"><select id="opt" aria-label="Answer" style="width:auto"></select><button class="btn" id="vote">Vote</button><button class="btn" id="claim">Claim 1 test XLM</button></div></div></div>
+  <p class="status" id="status" role="status"></p></section>
+</main></div></body></html>

@@ -1,159 +1,158 @@
-![Orbit Trust logo](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/logo.png)
+![Orbit Trust: know who you're paying](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/shots/cover.png)
 
 # Orbit Trust
 
-**A web of trust on Soroban: real people vouch for real people, so airdrops and polls can keep bot farms out with one contract call.**
-
-## Live links
+**Know who you're paying on Stellar.** Orbit Trust is a web of trust on Soroban. Trusted people vouch for people, and any app, agent or contract can check an address with one call before money moves.
 
 | | |
 |---|---|
-| **Web app (live on Stellar testnet)** | https://orbit.zerobots.network |
-| **Source (MIT)** | https://github.com/zero-bots/orbit-trust |
-| **Testnet scenario, every tx linked** | https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md |
-| **Deployment record** | https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet.md |
+| **Website** | https://orbit.zerobots.network |
+| **Attack lab, no wallet needed** | https://orbit.zerobots.network/#lab |
+| **3-minute tour for judges** | https://orbit.zerobots.network/judge.html |
+| **App, also on your phone** | https://orbit.zerobots.network/app.html |
+| **Docs** | https://orbit.zerobots.network/docs.html |
+| **Demo video, 2 min** | https://youtu.be/NC2DObykWjs |
+| **Source, MIT** | https://github.com/zero-bots/orbit-trust |
 
-## Try it in 1 minute
+## Try it in one minute
 
-1. Open https://orbit.zerobots.network. The green **Live · Stellar testnet** badge means the graph, poll, airdrop and activity feed are read from the deployed contracts through Soroban RPC.
-2. Paste an address into **Check an address**. For example bob, `GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF`, shows *trusted · 1 hop*, vouched for by admin and alice.
-3. Connect Varial (formerly Freighter, set to Testnet) to vouch, claim 1 test XLM, or vote with your own testnet account. If you are not trusted, the contracts refuse the claim and the vote.
-4. Switch to **Simulation** and add a bot farm: 10 bots vouching for each other stay at 0 trusted. The simulation runs only in your browser and is labelled "not on chain".
+1. Open the [attack lab](https://orbit.zerobots.network/#lab) and press **Play the whole attack**.
+2. Your browser deploys a fresh Orbit Trust and Trust Pay on Stellar testnet, with seven throwaway accounts. Three of them are bots.
+3. The bots vouch for each other in every way they can. The agent tries to pay one, and the contract refuses.
+4. You and a friend vouch for a shop, and the shop gets paid. Your friend takes the vouch back, and the next payment is refused.
+
+You need no wallet and no sign-up. Every transaction has an explorer link. The lab brings its own contract code, so it keeps working after a testnet reset.
+
+![The attack lab: bots outside the orbit, every transaction listed](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/shots/lab.png)
+
+## Where to see each judging criterion
+
+| Criterion | Where to see it |
+|---|---|
+| **Working product (30)** | The [attack lab](https://orbit.zerobots.network/#lab), the [app](https://orbit.zerobots.network/app.html), and `bash scripts/demo.sh`, which builds, tests, deploys fresh contracts and prints a link for every transaction |
+| **Innovation (25)** | Trust as something a payment can require. Trust Pay refuses a payee who is too far from a seed, on chain. Agent Wallet keeps an AI agent inside its owner's limits, whatever it was told |
+| **Market fit (25)** | Payment agents, payout lists, community polls, and any contract that needs to know who it deals with. Integration is one cross-contract call |
+| **Code quality (20)** | Five small contracts, 36 contract tests and 12 JavaScript tests, typed errors, events, and CI on every push |
 
 ## The problem
 
-Airdrops, polls and quests get drained by bot farms: one person, hundreds of wallets. Captchas don't stop scripts, and KYC scares off real users. Soroban apps need an open, on-chain answer to one question: **is this account a real person?**
+Software now pays software. A spending limit decides how much can leave a wallet, but not whether the other side deserves it.
+
+- One index lists **1,880 paid x402 endpoints** on Stellar from about 30 sellers. Around 1,200 of them pay into the same account, and nothing in the list says so.
+- **Four of eight** x402 accounts checked received dust from a look-alike address 10 to 15 seconds after their first payment.
+
+Source: [Fizzl Research, October 2026](https://fizzl.eu/research/x402-stellar-payments-october-2026/).
 
 ## How it works
 
-- **Seeds.** A few seed accounts are trusted. The admin is the first seed; there are at most 50 seeds.
-- **2 trusted vouches = trusted.** Any account becomes trusted once 2 trusted accounts vouch for it, as long as that puts it at most **4 hops** from a seed (`MAX_HOPS`).
-- **3 vouches each.** Each account can give only 3 active vouches. `unvouch` takes one back, and trust is withdrawn down the chain (cascade).
-- **One call for other contracts.** `is_trusted(addr)` reads one storage entry, however big the graph grows. `hops(addr)` gives the distance from a seed (0 for a seed, -1 when not trusted).
+- **Seeds start the web.** The admin picks a few accounts, 50 at most.
+- **Two trusted vouches bring an account in.** One is never enough.
+- **Every step out adds a hop, up to four.** `hops(address)` returns 0 for a seed, 1 to 4 when trusted and -1 when not.
+- **Everyone has three vouches to give,** and can take one back. Accounts that depended on it drop out in the same transaction.
 
-**Why bot farms lose.** Trust only flows out from the seeds. A ring of bots without two trusted vouchers stays at -1, however big it is. One compromised friend is never enough. Two colluding humans can lift only a bounded farm: `MAX_HOPS` caps it at 13 bots for two colluders at hop 1 (3 + 4 + 6 layer by layer, tested).
+Bots can vouch for each other all day. Trust only flows out from the seeds, so a ring of bots stays at -1. If two trusted people cheat together, they can bring in 13 bots at one hop (3, then 4, then 6) and nobody after that. We test this.
 
-## The contracts (Stellar testnet)
+## The contracts
 
-3 contracts, deployed 2026-12-14 from the admin `GCAIDJHJUT2YZIHACH6DNISYJ4YZMK55LKFMEXCH4CLRDJHH5COIVLEO` (testnet-only key).
-
-| Contract | What it does | Testnet ID |
+| Contract | What it does | Testnet |
 |---|---|---|
-| **Orbit Trust** (`contracts/trust`) | The web of trust: vouch, unvouch, seeds, `is_trusted`, `hops`, paginated member index | [`CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2`](https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2) |
-| **Trusted-only airdrop** (`contracts/airdrop`) | One claim per trusted account (1 test XLM), ends 2027-03-31 00:00 UTC; the admin withdraws the leftover after the end | [`CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I`](https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I) |
-| **Human poll** (`contracts/poll`) | One vote per trusted account, closes 2027-03-31 00:00 UTC; results stay readable | [`CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3`](https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3) |
+| **Orbit Trust** | Holds the web: vouch, unvouch, seeds, `is_trusted`, `hops` | [CCY7JV5V…GUTR2](https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2) |
+| **Trust Pay** | Moves a token only when the payee is close enough. One payee or a batch of 20: everyone passes or nobody is paid. No admin, never holds funds | [CDFJTPNL…G7UB7F](https://stellar.expert/explorer/testnet/contract/CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F) |
+| **Agent Wallet** | Holds money an agent can spend inside the owner's rules: one payment, one day, first time with someone, distance. The owner can approve one payment, pause, or take the money back | [CCHZHTOX…FN3QWG](https://stellar.expert/explorer/testnet/contract/CCHZHTOXWNBGWF5L34BXYQUKQ5Z5AA2KSSMLQ5FYQZ7U57DOWVFN3QWG) |
+| **Claim** | One claim per trusted account until an end time | [CCHOY2TA…I2E2I](https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I) |
+| **Poll** | One vote per trusted account until an end time | [CAKFGXF7…IPC6K3](https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3) |
 
-Any Soroban contract can use it the same way the airdrop and poll do:
+Any Soroban contract can use it:
 
 ```rust
 #[contractclient(name = "TrustClient")]
 pub trait Trust { fn is_trusted(env: Env, addr: Address) -> bool; }
 
-// inside your function:
-if !TrustClient::new(&env, &orbit_trust_id).is_trusted(&who) {
+if !TrustClient::new(&env, &trust_id).is_trusted(&who) {
     panic_with_error!(&env, Error::NotTrusted);
 }
 ```
 
-## A real scenario on testnet
+## The app
 
-The scripted scenario ([testnet-demo.md](https://github.com/zero-bots/orbit-trust/blob/main/deployments/testnet-demo.md)) ran with real transactions on 2026-12-14:
+![The app on a phone: check an address, see the web, run the lab](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/shots/phones.png)
 
-- bob becomes trusted at 1 hop, carol at 2 hops.
-- A 3-bot ring vouches for itself, and carol (trusted) vouches into it: the bots stay at -1.
-- alice unvouches bob: bob **and** carol lose trust (cascade). Re-vouching restores both.
-- bob claims 1 XLM from the airdrop; his second claim, a bot's claim, and an early withdraw are rejected.
-- bob and carol vote Yes; a bot's vote is rejected.
-- End state: 4 trusted of 7 members, poll results `[2, 0]`, 1 airdrop claim.
+- **Check** one address and see who vouches for it, how far it is from a seed, and what is missing when it isn't trusted. Save people, and see what changed since you last looked.
+- **Pay** shows the payment in plain words before you sign, then gives a receipt anyone can open. It also makes payment links with a QR code and pays up to 20 people from a CSV file in one transaction.
+- **Agent** makes an Agent Wallet from a sentence such as "people I know, 5 at a time, 10 a day". Then you try to trick it.
+- **Check a list** takes up to 200 pasted addresses, flags look-alikes and exports CSV.
+- **Web** draws every account in orbit, replays how it grew, and previews who falls out if a vouch is taken back.
+- **Lab** runs the attack.
+- **You** is for vouching and asking for a vouch. Use a test account, or connect Varial (formerly Freighter).
+- **[Play](https://orbit.zerobots.network/play.html)** is a daily five-question game that teaches people to spot a look-alike address.
 
-## Screenshots
+It installs on a phone from the browser.
 
-**Live web of trust.** Seeds yellow, trusted accounts blue on rings by hops, the bot ring red.
+![Agent Wallet: a payment to a bot and one over the limit are refused](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/shots/agent.png)
 
-![Live graph](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-live.png)
+## Payment agents (x402)
 
-**Address check, poll and airdrop**, read from the contracts.
+The agent in `agent/` reads an x402 v2 payment request and asks five questions before it signs: valid format, known token, under the cap, real address, close enough to a seed. A no or an error means no payment.
 
-![Address check and poll](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-check-poll.png)
+Recorded on testnet with a limit of 1 hop ([run](https://github.com/zero-bots/orbit-trust/blob/main/deployments/agent-spend-policy.md)):
 
-**Activity feed** from contract events (`getEvents`), including the unvouch cascade.
+| Payee (test account) | Hops | Result |
+|---|---|---|
+| Bob | 1 | [Paid 1 test XLM](https://stellar.expert/explorer/testnet/tx/695063be312e1583c8474226b04a53fe0833203907a394a75e422b75b4ed8b54) |
+| Carol | 2 | Refused: past the limit |
+| Bot 1 | -1 | Refused: not trusted |
 
-![Activity feed](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-activity.png)
+**Not covered yet:** the HTTP 402 round trip and settlement through a facilitator. The demo builds the 402 answer locally.
 
-**Simulation.** A 10-bot farm in the browser: 0 of 10 bots trusted.
+## For developers
 
-![Simulation](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/shot-simulation.png)
+- **JavaScript package** in `sdk/`: `isTrusted`, `hops`, `vouchers`, and a Trust Pay operation.
+- **Rust helper** in `crates/orbit-gate`: one line lets only trusted accounts into a contract function.
+- **MCP server** in `mcp/`: an AI assistant can check or compare addresses. It is read-only and holds no keys.
 
-## Features
+They install from the repository and are not on npm or crates.io yet.
 
-| Feature | Details |
+## What we tried to break
+
+| Attack | Result |
 |---|---|
-| `is_trusted` in one read | A test grows the graph from 4 to 303 accounts; `is_trusted` still reads 2 ledger entries and writes 0 |
-| Incremental updates | A vouch, unvouch or seed change re-evaluates only the accounts it affects; checked against a full BFS recompute on 1,500 random graph changes |
-| Bounded collusion | `MAX_HOPS` = 4: two colluders at hop 1 can lift at most 13 bots (tested) |
-| Anti-griefing voucher cap | 32 incoming vouchers per account; a trusted voucher evicts an untrusted one, so bots can't lock a real person out |
-| Per-account storage with TTL | Persistent entries per account, extended to about 30 days on each write; empty lists are deleted |
-| Safe admin rotation | `set_admin` needs both the old and the new admin to sign |
-| Two working consumers | Trusted-only airdrop (any Stellar Asset Contract token, end time, withdraw) and human poll (end time) |
-| Events | `Vouched`, `Unvouched`, `Trusted`, `Untrusted` (also for every cascaded account), `AdminChanged`, `Claimed`, `Withdrawn`, `Voted` |
-| Web app | Live graph, address check, activity feed, Varial (formerly Freighter) wallet to vouch / claim / vote, labelled in-browser simulation; one static page talking to Soroban RPC directly |
+| Four bots, each vouching for all the others | None trusted |
+| 30 bots and one trusted insider who spends all three vouches on them | None trusted |
+| Two trusted people working together | 13 bots get in, then nobody |
+| 1,500 random changes | Every result matches a full recount from the seeds |
+| 30 bots filling a real person's list | A trusted voucher still gets in and replaces a bot |
+| A bot ring asking Trust Pay for money | Refused, and the payer's balance doesn't change |
+| 2,000 random moves on an Agent Wallet | No day goes over its limit, and no stranger is paid without approval |
+| One untrusted name in a batch | Nobody in the batch is paid |
+| Growing the web from 4 to 303 accounts | A check still reads two ledger entries |
 
-## Tested against attacks
+## Run it
 
-`cargo test` runs 21 tests (18 trust, 2 airdrop, 1 poll), all passing:
-
-| Attack / property | Result |
-|---|---|
-| Dense ring of 4 bots, every bot vouching for all others | all stay untrusted |
-| 30-bot farm plus one trusted insider who spends all 3 vouches on bots | 0 bots trusted |
-| Two colluding trusted humans recruit bots layer by layer | exactly 13 bots trusted, then every further recruit stays at -1 |
-| A trusted bot ring loses one of its 2 seeds | all 4 bots drop to -1 (termination in a cycle) |
-| 1,500 random vouch / unvouch / add_seed / remove_seed steps | every account's hops equal a full BFS recompute after every step |
-| 30 bots fill a human's 32-voucher list | the next bot gets `VouchersFull`; a trusted human still gets in |
-| Self-vouch, 4th vouch, duplicate vouch, 51st seed, missing signatures | rejected |
-| Bot claims or votes; human claims or votes twice; claim after the end; early withdraw | rejected |
-
-## How to run locally
-
-Needs Rust with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) (v30+).
+Needs Rust and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) v30+.
 
 ```bash
 git clone https://github.com/zero-bots/orbit-trust && cd orbit-trust
 rustup target add wasm32v1-none
-stellar contract build    # builds all three contracts (airdrop/poll tests import the trust wasm)
-cargo test                # 21 tests
-# deploy your own copy to testnet (full commands in deployments/testnet.md)
-stellar keys generate orbit-admin --network testnet --fund
-stellar contract deploy --wasm target/wasm32v1-none/release/orbit_trust.wasm \
-  --source orbit-admin --network testnet --alias orbit-trust -- --admin $(stellar keys address orbit-admin)
-# deploy orbit-airdrop and orbit-poll the same way, then replay the scenario:
-STELLAR=stellar bash scripts/testnet-demo.sh   # writes deployments/testnet-demo.md
+stellar contract build
+cargo test             # 36 tests
+bash scripts/demo.sh   # everything at once, with a fresh run on testnet
 ```
 
-The web app is `docs/index.html`, a single static page: open it in a browser or serve the `docs/` folder.
-
-## Tech stack
-
-- **Contracts:** Rust, `soroban-sdk` 30.0.0, built for `wasm32v1-none` with the Stellar CLI
-- **Web app:** one static HTML page, `@stellar/stellar-sdk` 17.5.0 (Soroban RPC), `@stellar/freighter-api` 6.0.1, inline SVG graph, hosted on GitHub Pages
-- **Network:** Stellar testnet
+**Built with:** Rust and `soroban-sdk` 30, a static website with `@stellar/stellar-sdk` 17.5 and no build step, and a TypeScript agent on Node.js.
 
 ## Known limits
 
-- Seeds are chosen by one admin key (rotatable). A DAO or multisig admin is the next step.
-- A web of trust slows bot farms down; it can't stop real trusted people who sell their vouches. Two colluders can lift a bounded farm, never an unbounded one.
-- The activity feed shows only the RPC's recent history (testnet keeps about 7 days); the scenario file keeps the permanent tx links.
+- One admin key picks the seeds. A shared admin is the next step.
+- People can sell vouches. The damage is limited, not zero.
+- Trusted means people vouch for the account. It says nothing about the quality of what they sell.
+- Testnet only, and no audit yet.
 
-## Roadmap
+## Next
 
-- The HTTP 402 round trip and facilitator settlement for the payment agent.
-- A multisig or DAO admin for seeds.
-- More uses of the trusted-only policy, such as unlocking content, not only payments.
+- A smart-account policy, so the account itself refuses untrusted payees.
+- A shared admin for seeds.
+- The full x402 round trip.
 
-## AI use
+All code was written during the hackathon. The idea is the same as our earlier Vouchbook entry on Gno, written fresh in Rust for Soroban.
 
-Built with help from Claude (code, tests and docs drafts). The developer reviewed the code, ran the tests and the testnet scenario, and checked every figure against the repo and the chain.
-
----
-
-Built by the ZeroBots developer · contact@zerobots.network
+Built by the ZeroBots developer. contact@zerobots.network

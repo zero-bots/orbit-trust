@@ -20,8 +20,8 @@ command -v "$S" >/dev/null || { echo "Stellar CLI not found. Install: https://de
 command -v cargo >/dev/null || { echo "Rust not found. Install: https://rustup.rs then: rustup target add wasm32v1-none"; exit 1; }
 "$S" --version | head -1; cargo --version
 
-hdr "2/5 Build the three contracts"
-"$S" contract build >/dev/null 2>&1 && ok "stellar contract build (trust, airdrop, poll)" || { bad "build failed, run: stellar contract build"; exit 1; }
+hdr "2/5 Build the five contracts"
+"$S" contract build >/dev/null 2>&1 && ok "stellar contract build (trust, pay, wallet, airdrop, poll)" || { bad "build failed, run: stellar contract build"; exit 1; }
 
 hdr "3/5 Unit + attack tests (cargo test)"
 T=$(cargo test 2>&1); echo "$T" | grep -E '^test result' | sed 's/^/  /'
@@ -69,6 +69,9 @@ XLM=$("$S" contract id asset --asset native $N)
 AIR=$(dep orbit_airdrop -- --admin $(ad admin) --trust $T2 --token $XLM --amount 10000000 --end $(( $(date +%s) + 86400 )))
 [ -n "$AIR" ] && ok "deployed a fresh trusted-only airdrop: https://stellar.expert/explorer/testnet/contract/$AIR" || { bad "deploy airdrop"; exit 1; }
 
+PAY=$(dep orbit_pay -- --trust $T2)
+[ -n "$PAY" ] && ok "deployed a fresh Trust Pay: https://stellar.expert/explorer/testnet/contract/$PAY" || { bad "deploy pay"; exit 1; }
+
 must "admin adds demo-alice as a seed" admin $T2 add_seed --addr $(ad alice)
 must "admin vouches for demo-bob" admin $T2 vouch --from $(ad admin) --to $(ad bob)
 expect "demo-bob hops after 1 trusted voucher (needs 2)" "$(view $T2 hops --addr $(ad bob))" -1
@@ -82,6 +85,23 @@ must "admin funds the airdrop with 5 test XLM" admin $XLM transfer --from $(ad a
 must "demo-bob claims 1 test XLM" bob $AIR claim --who $(ad bob)
 refuse "Error(Contract, #2)" "demo-bob claims twice" bob $AIR claim --who $(ad bob)
 refuse "Error(Contract, #1)" "demo-bot1 tries to claim" bot1 $AIR claim --who $(ad bot1)
+
+pay() { echo "--from $(ad admin) --token $XLM --amount 10000000 --max_hops $2 --to $(ad $1)"; }
+must "Trust Pay sends 1 test XLM to demo-bob (1 hop, limit 1)" admin $PAY pay $(pay bob 1)
+refuse "Error(Contract, #2)" "Trust Pay to demo-bob with a seeds-only limit" admin $PAY pay $(pay bob 0)
+refuse "Error(Contract, #1)" "Trust Pay to demo-bot1" admin $PAY pay $(pay bot1 4)
+refuse "Error(Contract, #1)" "Trust Pay batch with one bot in it" admin $PAY pay_many --from $(ad admin) --token $XLM --max_hops 4 --payments "[{\"to\":\"$(ad bob)\",\"amount\":\"10000000\"},{\"to\":\"$(ad bot1)\",\"amount\":\"10000000\"}]"
+
+WAL=$(dep orbit_wallet -- --owner $(ad admin) --agent $(ad alice) --token $XLM --trust $T2 --rules '{"max_hops":1,"per_payment":"30000000","per_day":"40000000","first_payment":"10000000"}')
+[ -n "$WAL" ] && ok "deployed a fresh Agent Wallet (owner demo-admin, agent demo-alice): https://stellar.expert/explorer/testnet/contract/$WAL" || { bad "deploy wallet"; exit 1; }
+must "owner puts 10 test XLM in the Agent Wallet" admin $XLM transfer --from $(ad admin) --to $WAL --amount 100000000
+refuse "Error(Contract, #7)" "agent pays 3 the first time (limit 1)" alice $WAL pay --to $(ad bob) --amount 30000000
+must "agent pays demo-bob 1 test XLM" alice $WAL pay --to $(ad bob) --amount 10000000
+refuse "Error(Contract, #1)" "agent pays demo-bot1" alice $WAL pay --to $(ad bot1) --amount 10000000
+must "agent pays demo-bob 3 more, now known" alice $WAL pay --to $(ad bob) --amount 30000000
+refuse "Error(Contract, #6)" "agent goes over the daily limit" alice $WAL pay --to $(ad bob) --amount 10000000
+must "owner pauses the wallet" admin $WAL pause --paused true
+refuse "Error(Contract, #4)" "agent pays while paused" alice $WAL pay --to $(ad bob) --amount 1
 
 if [ -d agent ] && command -v node >/dev/null; then
   echo "  Agent spend policy: pay only payees trusted by this fresh contract"

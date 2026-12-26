@@ -1,0 +1,15 @@
+[package]
+name = "orbit-gate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "One call that lets only trusted accounts into a Soroban function"
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

@@ -1255,6 +1255,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbit-gate"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "orbit-pay"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "orbit-poll"
 version = "0.1.0"
 dependencies = [
@@ -1263,6 +1277,13 @@ dependencies = [
 
 [[package]]
 name = "orbit-trust"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "orbit-wallet"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",

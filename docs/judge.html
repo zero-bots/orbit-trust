@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org http://localhost:8000; base-uri 'none'; form-action 'none'">
+<title>Orbit Trust in 3 minutes</title>
+<meta name="description" content="A guided tour for judges: five things to try, live checks of every contract, and where each criterion is met.">
+<meta name="theme-color" content="#DDE4FF">
+<meta property="og:title" content="Orbit Trust in 3 minutes"><meta property="og:description" content="A guided tour for judges: five things to try, live checks of every contract, and where each criterion is met."><meta property="og:image" content="https://orbit.zerobots.network/img/share-orbit-1.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="dorahacks/logo.svg"><link rel="apple-touch-icon" href="img/icon-192.png"><link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="css/site.css">
+<script defer src="vendor/stellar-sdk-17.5.0.min.js"></script>
+<script type="module" src="js/judge.js"></script>
+</head>
+<body class="solo">
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="dorahacks/logo.svg" alt="">Orbit Trust</a>
+  <nav aria-label="Main"><a href="app.html">App</a><a href="play.html">Play</a><a href="judge.html">3-minute tour</a><a href="docs.html">Docs</a><a href="https://github.com/zero-bots/orbit-trust">GitHub</a></nav>
+  <a class="btn solid small" href="app.html">Open the app</a>
+</div></header>
+<main class="wrap">
+  <h1>See all of it in three minutes.</h1>
+  <p class="lead">Five stops, each one real and on Stellar testnet. You don’t need a wallet or an install. Below them: live checks, real fees and where each judging criterion is met.</p>
+  <ol class="stops">
+    <li class="lead-stop"><div><em>Stop 1, 75 seconds</em><h2>Attack it</h2><p>One click deploys a fresh web of trust and sends in three bots that vouch for each other. The contract refuses to pay them.</p><div class="row"><a class="btn sun" href="index.html#lab">Open the attack lab</a></div></div><canvas id="t-orbit" role="img" aria-label="Example: a coin reaches the shop and bounces off a bot"></canvas></li>
+    <li><div><em>Stop 2, 40 seconds</em><h2>Give an agent money</h2><p>Make an Agent Wallet, then try to make the agent overspend or pay a bot. Every refusal says which rule stopped it.</p></div><div class="row"><a class="btn solid" href="app.html#agent">Open Agent Wallet</a></div></li>
+    <li><div><em>Stop 3, 30 seconds</em><h2>Pay someone and keep the receipt</h2><p>This link asks for 3 test XLM for Bob. Read the slip, pay with a test account, and get a receipt anyone can open.</p></div><div class="row"><a class="btn solid" href="app.html#r=GDRFIIZPDR7ZXFIPPSBG3BAVBFOLAGKBZHLHQZ5EE5NCJVIVMQQTLBQF,3,Lunch">Open the payment link</a></div></li>
+    <li><div><em>Stop 4, 20 seconds</em><h2>Pull one thread</h2><p>In the Web tab, press “What if” next to Bob. You see who else falls when one vouch is taken back.</p></div><div class="row"><a class="btn solid" href="app.html#web">Open the web</a></div></li>
+    <li><div><em>Stop 5, 30 seconds</em><h2>Read the code that decides</h2><p>The docs run the same calls in the page. The tests cover bot rings, colluders, limits and thousands of random moves.</p></div><div class="row"><a class="btn solid" href="docs.html">Open the docs</a><a class="btn" href="https://github.com/zero-bots/orbit-trust">Open GitHub</a></div></li>
+  </ol>
+  <div class="two" style="margin-top:60px;align-items:start"><div class="box" id="status"><h2>Is it alive right now?</h2><p id="say" role="status">Asking the network…</p><ul class="live" id="live"></ul><div class="row"><button class="btn small" id="again">Check again</button></div></div>
+  <div class="box"><h2>What it costs</h2><p>Network fees of real testnet transactions, in XLM.</p><div class="bars" id="fees" style="margin-top:20px"></div><p class="status">Asking if someone is trusted is free. Now and then a call also renews a contract’s storage for about 30 days. For Agent Wallet that <a href="https://stellar.expert/explorer/testnet/tx/e1c40255181ed606d81884308591b900b6658beae70128c8f8d56f93228be59d">cost 2.3 test XLM once</a>.</p></div></div>
+  <div class="box" style="margin-top:18px"><h2>Where each criterion is met</h2><div class="tbl"><table class="crit"><tbody>
+    <tr><th>Working product, 30</th><td>The five stops above. <code>bash scripts/demo.sh</code> repeats the whole story from the command line.</td></tr>
+    <tr><th>Innovation, 25</th><td>Trust that spreads by hops and is checked inside the payment itself, so a stopped payment can’t leave the wallet. Agent Wallet adds limits, approvals and a pause that the agent can’t talk its way around.</td></tr>
+    <tr><th>Market fit, 25</th><td>Agents already pay on Stellar, and look-alike addresses reach their history in seconds. <a href="index.html#gap">See the numbers and the source</a></td></tr>
+    <tr><th>Code quality, 20</th><td>Five small contracts, 36 contract tests, typed errors, events, and <a href="https://github.com/zero-bots/orbit-trust/actions">CI on every push</a>. No admin can move anyone’s money.</td></tr>
+  </tbody></table></div></div>
+  <p class="note" style="margin-top:24px">Known limits: it runs on testnet, the contracts haven’t been audited, and the named accounts are test accounts. <a href="docs.html#limits">Read the full list</a></p>
+</main></body></html>
