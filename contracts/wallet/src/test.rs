@@ -1,6 +1,6 @@
 extern crate std;
 use super::*;
-// The real Orbit Trust contract, built first with `stellar contract build --package orbit-trust`.
+// The real Seamark contract, built first with `stellar contract build --package orbit-trust`.
 mod orbit {
     soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/orbit_trust.wasm");
 }

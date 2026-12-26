@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; media-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org https://friendbot.stellar.org http://localhost:8000; base-uri 'none'; form-action 'none'">
-<title>Orbit Trust docs: check an address from an app, an agent or a contract</title>
-<meta name="description" content="How Orbit Trust works, how to call it from Rust, JavaScript or the command line, and every function, error, event and test.">
+<title>Seamark docs: check an address from an app, an agent or a contract</title>
+<meta name="description" content="How Seamark works, how to call it from Rust, JavaScript or the command line, and every function, error, event and test.">
 <meta name="theme-color" content="#FFFFFF">
-<meta property="og:title" content="Orbit Trust docs"><meta property="og:description" content="Check an address from an app, an agent or a contract."><meta property="og:image" content="https://orbit.zerobots.network/img/share-orbit-1.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="dorahacks/logo.svg"><link rel="apple-touch-icon" href="img/icon-192.png">
+<meta property="og:title" content="Seamark docs"><meta property="og:description" content="Check an address from an app, an agent or a contract."><meta property="og:image" content="https://orbit.zerobots.network/img/share-seamark-1.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="dorahacks/logo.svg"><link rel="apple-touch-icon" href="img/seamark-192.png">
 <link rel="stylesheet" href="css/site.css">
 <script defer src="vendor/stellar-sdk-17.5.0.min.js"></script>
 <script type="module" src="js/docs.js"></script>
 </head>
 <body class="doc">
 <header class="top"><div class="wrap">
-  <a class="brand" href="./"><img src="dorahacks/logo.svg" alt="">Orbit Trust</a>
+  <a class="brand" href="./"><svg class="word" role="img" aria-label="Seamark" xmlns="http://www.w3.org/2000/svg" viewBox="0 -29 909.0 158"><g transform="translate(-7.714 -35.371) scale(0.17143)"><path fill="currentColor" d="M207 158A455 455 0 0 1 783 151C690 225 590 272 485 272C380 272 290 230 207 158ZM157 207C250 262 340 325 392 400C420 442 418 490 392 520C320 585 225 675 149 782A455 455 0 0 1 157 207ZM847 217A455 455 0 0 1 838 792C740 735 625 630 556 510C532 465 535 420 562 388C620 325 740 262 847 217ZM195 821L415 590C440 562 455 546 478 546C502 546 520 560 538 585C600 675 680 770 777 849A455 455 0 0 1 195 821Z"/></g><path transform="translate(192 0)" fill="currentColor" d="M56.75 34Q56.75 26.19 52.44 22.53Q47.92 18.7 39 18.7Q29.39 18.7 24.19 22.41Q20.55 25.01 20.55 29Q20.55 32.61 24.48 34.77Q28.8 37.15 42.09 40.08Q58.54 43.57 65.7 47.68Q79.45 55.57 79.45 71Q79.45 85.45 66.88 93.82Q56.42 100.8 40.5 100.8Q23.12 100.8 12.49 92.54Q0.25 83.03 0 65.64L19.5 65.36Q19.73 81.3 40.5 81.3Q50.52 81.3 56.07 77.6Q59.95 75.01 59.95 71Q59.95 66.86 56 64.59Q51.49 62.01 37.91 59.12Q21.86 55.59 15.07 51.85Q1.05 44.13 1.05 29Q1.05 14.96 12.86 6.54Q23.15 -0.8 39 -0.8Q55.08 -0.8 65.06 7.67Q76.25 17.16 76.25 34ZM186.5 50C186.5 52.55 186.31 55.05 185.95 57.5L104.9 57.5C108.26 71.28 120.69 81.5 135.5 81.5C144.34 81.5 152.32 77.86 158.04 72L181.52 72C173.31 89.15 155.79 101 135.5 101C107.33 101 84.5 78.17 84.5 50C84.5 21.83 107.33 -1 135.5 -1C163.67 -1 186.5 21.83 186.5 50ZM135.5 18.5C120.87 18.5 108.56 28.48 105.02 42L165.98 42C162.44 28.48 150.13 18.5 135.5 18.5ZM277 0L296.5 0L296.5 100L277 100L277 90.11C268.33 96.93 257.39 101 245.5 101C217.33 101 194.5 78.17 194.5 50C194.5 21.83 217.33 -1 245.5 -1C257.39 -1 268.33 3.07 277 9.89ZM277 50C277 32.6 262.9 18.5 245.5 18.5C228.1 18.5 214 32.6 214 50C214 67.4 228.1 81.5 245.5 81.5C262.9 81.5 277 67.4 277 50ZM310.5 0L330 0L330 3.99Q337.55 0 346.75 0Q361.77 0 372.38 10.62Q372.83 11.06 373.25 11.51Q373.67 11.06 374.12 10.62Q384.73 0 399.75 0Q414.77 0 425.38 10.62Q436 21.23 436 36.25L436 100L416.5 100L416.5 36.25Q416.5 29.31 411.59 24.41Q406.69 19.5 399.75 19.5Q392.81 19.5 387.91 24.41Q383 29.31 383 36.25L383 100L363.5 100L363.5 36.25Q363.5 29.31 358.59 24.41Q353.69 19.5 346.75 19.5Q339.81 19.5 334.91 24.41Q330 29.31 330 36.25L330 100L310.5 100ZM527.5 0L547 0L547 100L527.5 100L527.5 90.11C518.83 96.93 507.89 101 496 101C467.83 101 445 78.17 445 50C445 21.83 467.83 -1 496 -1C507.89 -1 518.83 3.07 527.5 9.89ZM527.5 50C527.5 32.6 513.4 18.5 496 18.5C478.6 18.5 464.5 32.6 464.5 50C464.5 67.4 478.6 81.5 496 81.5C513.4 81.5 527.5 67.4 527.5 50ZM561 0L580.5 0L580.5 10.19Q593.51 -0 610.75 -0L621 0L621 19.5L610.75 19.5Q598.22 19.5 589.36 28.36Q580.5 37.22 580.5 49.75L580.5 100L561 100ZM629 -26L648.5 -26L648.5 37.5L686 0L712 0L673.86 37.68L717 100L693 100L659.06 52.3L648.5 62.73L648.5 100L629 100Z"/></svg></a>
   <nav aria-label="Main"><a href="./#how">How it works</a><a href="./#lab">Attack lab</a><a href="play.html">Play</a><a href="judge.html">3-minute tour</a><a href="docs.html" aria-current="page">Docs</a><a href="https://github.com/zero-bots/orbit-trust">GitHub</a></nav>
   <a class="btn solid small" href="app.html">Open the app</a>
 </div></header>
@@ -24,12 +24,12 @@
 <div class="chapter sun">
 <section id="start"><div class="wrap row2 mid2"><div class="say">
 <h1>Check an address before money moves</h1>
-<p class="lead">Orbit Trust is a contract on Stellar that answers one question about an address: do people we already trust vouch for it, and how closely?</p>
+<p class="lead">Seamark is a contract on Stellar that answers one question about an address: do people we already trust vouch for it, and how closely?</p>
 <p>The answer is a number called <b>hops</b>. Zero means the address is a seed, one of the accounts the web grows from. One to four means it’s trusted, that many steps away. Minus one means nobody who counts has vouched for it.</p>
-<p>There are five contracts. <b>Orbit Trust</b> holds the web. <b>Trust Pay</b> moves a token only when the payee passes the check. <b>Agent Wallet</b> holds money that an AI agent can spend inside your rules. A <b>claim</b> contract and a <b>poll</b> show how other contracts plug in.</p>
+<p>There are five contracts. <b>Seamark</b> holds the web. <b>Trust Pay</b> moves a token only when the payee passes the check. <b>Agent Wallet</b> holds money that an AI agent can spend inside your rules. A <b>claim</b> contract and a <b>poll</b> show how other contracts plug in.</p>
 <div class="tip"><b>Everything here runs on Stellar testnet</b> with test money. The contracts haven’t been audited, so don’t use them with real funds yet.</div>
 </div><div class="show">
-<div class="fig dark"><svg viewBox="0 0 700 620" role="img" aria-label="An app asks Orbit Trust about an address. The contract answers with a number of hops. The app pays or stops.">
+<div class="fig dark"><svg viewBox="0 0 700 620" role="img" aria-label="An app asks Seamark about an address. The contract answers with a number of hops. The app pays or stops.">
 <defs><path id="d1" d="M130 300H268"/><path id="d2" d="M432 300C520 300 500 150 570 150"/><path id="d3" d="M432 300C520 300 500 450 570 450"/></defs>
 <g fill="none" stroke="#A9B9FF" stroke-width="2"><circle cx="350" cy="300" r="60" stroke-opacity=".9"/><circle cx="350" cy="300" r="105" stroke-opacity=".7"/><circle cx="350" cy="300" r="150" stroke-opacity=".5"/><circle cx="350" cy="300" r="195" stroke-opacity=".35"/><circle cx="350" cy="300" r="240" stroke="#FF6A5C" stroke-dasharray="2 11" stroke-width="3" stroke-linecap="round"/></g>
 <g fill="none" stroke="#7A72D8" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"><use href="#d1"/><use href="#d2"/><use href="#d3"/></g>
@@ -96,7 +96,7 @@ let hops = TrustClient::new(&amp;env, &amp;trust_id).hops(&amp;payee);</pre>
 <h2>Use it in your contract</h2>
 <p>Declare the one function you need, then call it at the top of your own function. This is the whole integration.</p>
 <ul>
-<li>Call <code>require_auth</code> as well. Orbit Trust says an address is trusted. It doesn’t say the caller owns it.</li>
+<li>Call <code>require_auth</code> as well. Seamark says an address is trusted. It doesn’t say the caller owns it.</li>
 <li>Use <code>hops</code> in place of <code>is_trusted</code> when distance matters, for example a higher limit for closer accounts.</li>
 <li>Take the trust address in your constructor. Then tests can pass in their own copy.</li>
 </ul>
@@ -150,8 +150,8 @@ impl Members {
 </ul>
 <div class="tip"><b>To try it now,</b> open the <a href="app.html#lab">attack lab</a>. It deploys a fresh Trust Pay for you and pays through it. The <a href="app.html#pay">Pay tab</a> uses the one at a fixed address.</div>
 </div><div class="show">
-<div class="fig"><svg viewBox="0 0 880 400" role="img" aria-label="Sequence: the payer calls Trust Pay, Trust Pay asks Orbit Trust for hops, then moves the token to the payee">
-<g font-family="Space Grotesk" font-size="18" font-weight="700" text-anchor="middle" fill="#15123F"><text x="110" y="44">Payer</text><text x="330" y="44">Trust Pay</text><text x="550" y="44">Orbit Trust</text><text x="770" y="44">Token</text></g>
+<div class="fig"><svg viewBox="0 0 880 400" role="img" aria-label="Sequence: the payer calls Trust Pay, Trust Pay asks Seamark for hops, then moves the token to the payee">
+<g font-family="Space Grotesk" font-size="18" font-weight="700" text-anchor="middle" fill="#15123F"><text x="110" y="44">Payer</text><text x="330" y="44">Trust Pay</text><text x="550" y="44">Seamark</text><text x="770" y="44">Token</text></g>
 <g stroke="#15123F" stroke-opacity=".25" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"><path d="M110 64V376M330 64V376M550 64V376M770 64V376"/></g>
 <g class="seq" fill="none" stroke="#5B3DF5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
 <path pathLength="1" style="--i:0" d="M110 108H322m-12-9l12 9-12 9"/><path pathLength="1" style="--i:1" d="M330 172H542m-12-9l12 9-12 9"/><path pathLength="1" style="--i:2" d="M550 236H338m12-9l-12 9 12 9"/><path pathLength="1" style="--i:3" d="M330 300H762m-12-9l12 9-12 9"/><path pathLength="1" style="--i:4" d="M330 354H118m12-9l-12 9 12 9"/></g>
@@ -190,7 +190,7 @@ let hops = PayClient::new(&amp;env, &amp;pay_id).pay(&amp;from, &amp;to, &amp;to
 </div></div></section>
 <section id="wallet"><div class="wrap row2 "><div class="say">
 <h2>Agent Wallet</h2>
-<p>Agent Wallet is a contract that holds your tokens and gives an agent a key that can only pay. Before every payment the contract checks your rules and asks Orbit Trust about the payee. A prompt can change what the agent wants. It can’t change what the contract allows.</p>
+<p>Agent Wallet is a contract that holds your tokens and gives an agent a key that can only pay. Before every payment the contract checks your rules and asks Seamark about the payee. A prompt can change what the agent wants. It can’t change what the contract allows.</p>
 <div class="tbl"><table><tr><th>Rule</th><th>What it limits</th></tr><tr><td><code>max_hops</code></td><td>How far from a seed a payee may be</td></tr><tr><td><code>per_payment</code></td><td>One payment</td></tr><tr><td><code>per_day</code></td><td>All payments of one day, counted in UTC</td></tr><tr><td><code>first_payment</code></td><td>The first payment to someone new</td></tr></table></div>
 <ul><li><b>Approve</b> lets one payment through to one payee, trusted or not. It lasts about a day, it’s used up by the next payment to that payee, and the daily limit still counts.</li><li><b>Pause</b> stops the agent at once. The owner can still take the money out.</li><li><b>Set agent</b> swaps the key if the old one leaks.</li></ul>
 <p>A stolen agent key can still spend what is left of the day’s limit on trusted payees. Keep the limit at what you can afford to lose in a day.</p>
@@ -248,7 +248,7 @@ const answer = await decide(paymentRequired, {
 }, hops);                   // the function from “Make your first check”
 
 if (answer.pay) await sign(answer.req);
-else console.log(answer.reason); // "payee is not trusted by Orbit Trust"</pre></div>
+else console.log(answer.reason); // "payee is not trusted by Seamark"</pre></div>
 </div></div></section>
 <section id="kit"><div class="wrap row2 "><div class="say">
 <h2>Packages and AI tools</h2>
@@ -257,24 +257,24 @@ else console.log(answer.reason); // "payee is not trusted by Orbit Trust"</pre><
 </div><div class="show">
 <div class="code" data-tabs>
 <pre data-lang="JavaScript">// npm install ./orbit-trust/sdk
-import { OrbitTrust } from "orbit-trust";
+import { Seamark } from "seamark";
 
-const orbit = new OrbitTrust();              // Stellar testnet
-await orbit.hops(payee);                     // 0 to 4, or null for a stranger
-await orbit.isTrusted(payee, 2);             // true or false
-await orbit.vouchers(payee);                 // who stands behind it
-orbit.payOperation({ from, to: payee, token, amount: 10_000_000n, maxHops: 2 });</pre>
-<pre data-lang="Rust">// orbit-gate = { path = "../orbit-trust/crates/orbit-gate" }
+const seamark = new Seamark();              // Stellar testnet
+await seamark.hops(payee);                     // 0 to 4, or null for a stranger
+await seamark.isTrusted(payee, 2);             // true or false
+await seamark.vouchers(payee);                 // who stands behind it
+seamark.payOperation({ from, to: payee, token, amount: 10_000_000n, maxHops: 2 });</pre>
+<pre data-lang="Rust">// seamark-gate = { path = "../orbit-trust/crates/seamark-gate" }
 pub fn claim(env: Env, who: Address) {
     who.require_auth();
-    orbit_gate::require_trusted(&amp;env, &amp;trust, &amp;who, 2); // at most 2 hops
+    seamark_gate::require_trusted(&amp;env, &amp;trust, &amp;who, 2); // at most 2 hops
     // your code
 }</pre>
 <pre data-lang="AI assistant (MCP)">// npm install --prefix orbit-trust/sdk
 // npm install --prefix orbit-trust/mcp
 {
   "mcpServers": {
-    "orbit-trust": {
+    "seamark": {
       "command": "node",
       "args": ["/path/to/orbit-trust/mcp/server.js"]
     }
@@ -302,7 +302,7 @@ app.html#v=ADDRESS                 ask for a vouch</pre></div>
 </div>
 <div class="chapter white">
 <section id="api"><div class="wrap duo"><h2>Functions</h2><p>Five contracts, one table each. “Nobody” means the call only reads, so it’s free and needs no key.</p></div><div class="wrap row2 ref"><div class="say">
-<div class="named"><svg class="pl" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#15123F" stroke-opacity=".3" stroke-width="2.500"/><circle cx="60" cy="60" r="26" fill="#FFDA1F"/><circle r="8" fill="#15123F"><animateMotion dur="7s" repeatCount="indefinite" path="M112 60a52 52 0 1 1-104 0a52 52 0 1 1 104 0"/></circle></svg><h3>Orbit Trust</h3></div><p>The web itself. Every read is free, and only the two people named in a vouch can change it.</p>
+<div class="named"><svg class="pl" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#15123F" stroke-opacity=".3" stroke-width="2.500"/><circle cx="60" cy="60" r="26" fill="#FFDA1F"/><circle r="8" fill="#15123F"><animateMotion dur="7s" repeatCount="indefinite" path="M112 60a52 52 0 1 1-104 0a52 52 0 1 1 104 0"/></circle></svg><h3>Seamark</h3></div><p>The web itself. Every read is free, and only the two people named in a vouch can change it.</p>
 </div><div class="show">
 <div class="tbl"><table><tr><th>Function</th><th>Who signs</th><th>What it does</th></tr>
 <tr><td><code>vouch(from, to)</code></td><td>from</td><td>Vouch for an account. You have 3 to give.</td></tr>
@@ -322,7 +322,7 @@ app.html#v=ADDRESS                 ask for a vouch</pre></div>
 <tr><td><code>pay(from, to, token, amount, max_hops) → u32</code></td><td>from</td><td>Pay if the payee is close enough. Returns the payee’s hops.</td></tr>
 <tr><td><code>pay_many(from, token, payments, max_hops)</code></td><td>from</td><td>Pay up to 20 payees, or none of them.</td></tr>
 <tr><td><code>allowed(to, max_hops) → bool</code></td><td>nobody</td><td>Would <code>pay</code> accept this payee?</td></tr>
-<tr><td><code>trust()</code></td><td>nobody</td><td>The Orbit Trust contract it asks. Fixed at deployment.</td></tr></table></div>
+<tr><td><code>trust()</code></td><td>nobody</td><td>The Seamark contract it asks. Fixed at deployment.</td></tr></table></div>
 </div></div><div class="wrap row2 ref"><div class="say">
 <div class="named"><svg class="pl" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#15123F" stroke-opacity=".3" stroke-width="2.500"/><circle cx="60" cy="60" r="26" fill="#4631D6"/><circle r="8" fill="#15123F"><animateMotion dur="11s" repeatCount="indefinite" path="M112 60a52 52 0 1 1-104 0a52 52 0 1 1 104 0"/></circle></svg><h3>Agent Wallet</h3></div><p>Holds the money. The agent’s key can pay, and nothing else.</p>
 </div><div class="show">
@@ -349,7 +349,7 @@ app.html#v=ADDRESS                 ask for a vouch</pre></div>
 <tr><td><code>question()</code>, <code>options()</code>, <code>results()</code>, <code>end()</code>, <code>closed()</code>, <code>has_voted(who)</code></td><td>nobody</td><td>Read the poll.</td></tr></table></div>
 </div></div></section>
 <section id="errors"><div class="wrap duo"><h2>Errors</h2><p>A refused call fails with <code>Error(Contract, #n)</code>. The number depends on which contract refused.</p></div><div class="wrap row2 ref"><div class="say">
-<h3>Orbit Trust</h3><p>You’ll meet these while vouching.</p>
+<h3>Seamark</h3><p>You’ll meet these while vouching.</p>
 </div><div class="show">
 <div class="tbl"><table class="err"><tr><th>Code</th><th>Name</th><th>What to do</th></tr><tr><td>1</td><td><code>SelfVouch</code></td><td>Vouch for another account.</td></tr><tr><td>2</td><td><code>LimitReached</code></td><td>Take back one of your 3 vouches first.</td></tr><tr><td>3</td><td><code>AlreadyVouched</code></td><td>Nothing. The vouch is already there.</td></tr><tr><td>4</td><td><code>NotVouched</code></td><td>There is no vouch to take back.</td></tr><tr><td>5</td><td><code>VouchersFull</code></td><td>The account has 32 vouchers. A trusted account can still replace an untrusted one.</td></tr><tr><td>6</td><td><code>TooManySeeds</code></td><td>Remove a seed first. The limit is 50.</td></tr></table></div>
 </div></div><div class="wrap row2 ref"><div class="say">
@@ -406,7 +406,7 @@ for (const e of events) console.log(S.scValToNative(e.topic[0]), S.scValToNative
 <p>The <a href="judge.html#status">live status</a> compares the code that runs at these addresses with the compiled contracts in the repository, in your browser.</p>
 </div><div class="show">
 <div class="tbl"><table><tr><th>Contract</th><th>Address</th></tr>
-<tr><td>Orbit Trust</td><td><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2">CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2</a></td></tr>
+<tr><td>Seamark</td><td><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2">CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2</a></td></tr>
 <tr><td>Claim</td><td><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I">CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I</a></td></tr>
 <tr><td>Poll</td><td><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3">CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3</a></td></tr>
 <tr><td>Trust Pay</td><td><a class="mono" href="https://stellar.expert/explorer/testnet/contract/CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F">CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F</a></td></tr>
@@ -483,7 +483,7 @@ python3 -m http.server 8080
 </div><div class="show">
 <details><summary>How do I get trusted?</summary><p>Ask two people who are already trusted to vouch for your address. They can do it in the app under You.</p></details>
 <details><summary>Why two vouches and not one?</summary><p>With one, a single hacked or bribed account could let in anyone. With two, an attacker needs two trusted accounts that agree to cheat.</p></details>
-<details><summary>What does it cost?</summary><p>Checks are free when you simulate them. A vouch or a payment costs the normal Stellar network fee, and now and then a call also renews storage for about 30 days. <a href="judge.html">See measured fees</a>. Orbit Trust takes nothing.</p></details>
+<details><summary>What does it cost?</summary><p>Checks are free when you simulate them. A vouch or a payment costs the normal Stellar network fee, and now and then a call also renews storage for about 30 days. <a href="judge.html">See measured fees</a>. Seamark takes nothing.</p></details>
 <details><summary>Can I run a web for my own community?</summary><p>Yes. Deploy your own copy with your own seeds, then point your apps at it. The deploy commands are above.</p></details>
 <details><summary>Can a contract be trusted, or only a person?</summary><p>Both. Any Stellar address works, G or C.</p></details>
 <details><summary>What happens if a trusted account is stolen?</summary><p>People who vouched for it take their vouches back. The account, and anyone who depended on it, drops out in the same transaction.</p></details>
@@ -491,5 +491,5 @@ python3 -m http.server 8080
 </div>
 </main>
 <dialog class="finder" id="finder" aria-label="Find in the docs"><input id="find-q" type="search" placeholder="Function, error, event or topic" autocomplete="off" aria-label="Find in the docs"><ul id="find-list"></ul></dialog>
-<footer><div class="wrap"><p class="fine" style="margin-top:0">Orbit Trust runs on Stellar testnet with test money only. <a href="./">Home</a>, <a href="app.html">App</a>, <a href="https://github.com/zero-bots/orbit-trust">Source, MIT</a>, <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></p></div></footer>
+<footer><div class="wrap"><p class="fine" style="margin-top:0">Seamark runs on Stellar testnet with test money only. <a href="./">Home</a>, <a href="app.html">App</a>, <a href="https://github.com/zero-bots/orbit-trust">Source, MIT</a>, <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></p></div></footer>
 </body></html>

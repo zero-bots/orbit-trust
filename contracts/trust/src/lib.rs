@@ -1,4 +1,4 @@
-//! Orbit Trust: a small web of trust on Soroban.
+//! Seamark: a small web of trust on Soroban.
 //! Seeds are trusted. Anyone else is trusted once 2 trusted accounts vouch for them, at most MAX_HOPS from a seed.
 //! Each account can hold only 3 active vouches, so a bot ring that never reaches a seed stays untrusted.
 //!

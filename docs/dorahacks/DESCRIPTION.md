@@ -1,8 +1,8 @@
-![Know who you're paying: a trusted payee is paid, a bot is refused](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/hero-1.gif)
+![Know who you're paying: a trusted payee is paid, a bot is refused](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/hero-2.gif)
 
 # Should I pay this address?
 
-A Stellar address tells you nothing about who is behind it. Orbit Trust does. People you trust vouch for other people, and one call checks an address **before the money moves**. If nobody trusted stands behind it, the contract refuses.
+A Stellar address tells you nothing about who is behind it. **Seamark** does. Ships look for a seamark before they enter a harbour. You look here before you pay. People you trust vouch for other people, and one call checks an address **before the money moves**. If nobody trusted stands behind it, the contract refuses.
 
 ### [Attack it yourself, no wallet needed](https://orbit.zerobots.network/#lab)
 
@@ -36,7 +36,7 @@ Source: [Fizzl Research, October 2026](https://fizzl.eu/research/x402-stellar-pa
 
 ## How trust travels
 
-![One vouch is not enough, two bring you in, bots stay outside](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/how-1.gif)
+![One vouch is not enough, two bring you in, bots stay outside](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/how-2.gif)
 
 - A few **seed** accounts start the web.
 - **Two trusted vouches** bring a new account in.
@@ -49,7 +49,7 @@ A ring of bots has no path from a seed, so it stays outside.
 
 ## One app for people
 
-![The app on three phones: check an address, pay it, set an agent's rules](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/app-1.gif)
+![The app on three phones: check an address, pay it, set an agent's rules](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/app-2.gif)
 
 **Check** who vouches for an address. **Pay** one person or 20 at once, with a receipt. **See** the whole web, and who falls out if a vouch is taken back. It installs on a phone from the browser.
 
@@ -57,7 +57,7 @@ A ring of bots has no path from a seed, so it stays outside.
 
 ## A wallet for AI agents
 
-![An agent pays Bob, then is refused for a stranger and for going over the limit](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/agent-1.gif)
+![An agent pays Bob, then is refused for a stranger and for going over the limit](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/agent-2.gif)
 
 You put money in and set the rules: who, how much at once, how much a day. The contract keeps them, whatever the agent was told. You can pause it or take the money back.
 
@@ -76,13 +76,13 @@ if !TrustClient::new(&env, &trust_id).is_trusted(&who) {
 
 There is also a JavaScript package, a Rust helper and a read-only MCP server for AI assistants. They install from the [repository](https://github.com/zero-bots/orbit-trust).
 
-**Live on testnet:** [Orbit Trust](https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2) | [Trust Pay](https://stellar.expert/explorer/testnet/contract/CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F) | [Agent Wallet](https://stellar.expert/explorer/testnet/contract/CCHZHTOXWNBGWF5L34BXYQUKQ5Z5AA2KSSMLQ5FYQZ7U57DOWVFN3QWG) | [Claim](https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I) | [Poll](https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3)
+**Live on testnet:** [Seamark](https://stellar.expert/explorer/testnet/contract/CCY7JV5V5U2NMKUJXHS3CZBHCGKH2F4PFJ4V7C2DBBA3SKJUT47GUTR2) | [Trust Pay](https://stellar.expert/explorer/testnet/contract/CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F) | [Agent Wallet](https://stellar.expert/explorer/testnet/contract/CCHZHTOXWNBGWF5L34BXYQUKQ5Z5AA2KSSMLQ5FYQZ7U57DOWVFN3QWG) | [Claim](https://stellar.expert/explorer/testnet/contract/CCHOY2TAM7F7V7CKUXIDDFMZTKLVF5IULXW7WD6QGEJQHWSPXO5I2E2I) | [Poll](https://stellar.expert/explorer/testnet/contract/CAKFGXF7U5VUNQ6QIAGFQ2BBFZRKXN6GQEW5IXLTOGYVXSEAR3IPC6K3)
 
 ---
 
 ## What we tried to break
 
-![36 contract tests, 3,500 random moves with no rule broken, 0 of 30 bots let in by one insider](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/proof-1.gif)
+![36 contract tests, 3,500 random moves with no rule broken, 0 of 30 bots let in by one insider](https://raw.githubusercontent.com/zero-bots/orbit-trust/main/docs/dorahacks/motion/proof-2.gif)
 
 - **Two trusted people cheating together** can bring in 13 bots, then nobody after that.
 - **One untrusted name in a batch** means nobody in the batch is paid.
@@ -108,6 +108,8 @@ One command builds, tests, deploys fresh contracts and prints a link for every t
 - People can sell vouches. The damage is limited, not zero.
 - The agent reads x402 payment requests, but the full round trip through a facilitator isn't built.
 - Trusted means people vouch for the account, not that what it sells is good.
+
+Seamark was submitted as Orbit Trust. The repository and web address keep that name so every link still works.
 
 All code was written during the hackathon. The idea is the same as our earlier Vouchbook entry on Gno, written fresh in Rust for Soroban.
 

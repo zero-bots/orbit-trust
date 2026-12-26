@@ -1,5 +1,5 @@
 [package]
-name = "orbit-gate"
+name = "seamark-gate"
 version = "0.1.0"
 edition = "2021"
 publish = false

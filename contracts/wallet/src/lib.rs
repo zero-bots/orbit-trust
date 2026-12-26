@@ -1,5 +1,5 @@
 //! Agent Wallet: money an AI agent can spend, but only inside its owner's rules.
-//! The owner puts tokens in and sets the rules. The agent can pay a payee that Orbit Trust knows, up to a limit per
+//! The owner puts tokens in and sets the rules. The agent can pay a payee that Seamark knows, up to a limit per
 //! payment, per day and for the first payment to someone new. Everything else is refused by the contract, whatever the
 //! agent was told to do. The owner can approve one payment to a stranger, pause the wallet, or take the money back.
 #![no_std]

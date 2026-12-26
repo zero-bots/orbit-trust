@@ -1,4 +1,4 @@
-//! Human poll: one vote per account that Orbit Trust marks as trusted, until the end time. Results stay readable.
+//! Human poll: one vote per account that Seamark marks as trusted, until the end time. Results stay readable.
 #![no_std]
 use soroban_sdk::{contract, contractevent, contractclient, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, String, Vec};
 
@@ -112,7 +112,7 @@ impl HumanPoll {
 mod test {
     extern crate std;
     use super::*;
-    // The real Orbit Trust contract, built first with `stellar contract build --package orbit-trust`.
+    // The real Seamark contract, built first with `stellar contract build --package orbit-trust`.
     mod orbit {
         soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/orbit_trust.wasm");
     }

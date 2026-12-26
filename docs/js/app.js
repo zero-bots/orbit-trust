@@ -44,7 +44,7 @@ $("run").onclick = async () => {
   $("many-status").textContent = found.length > 200 + broken ? "Only the first 200 addresses were checked." : broken ? `${broken} entr${broken > 1 ? "ies look" : "y looks"} like an address but fail${broken > 1 ? "" : "s"} the checksum, so skipped.` : "";
   $("many-out").hidden = false;
   $("many-out").innerHTML = `<div class="sumline"><span><b>${ok.length}</b>pass</span><span><b>${rows.length - ok.length}</b>don’t pass</span><span><b>${rows.filter(r => r.twin).length}</b>look-alikes</span></div><ul class="people">${rows.map(r => `<li>${planet(r.a, 42)}<div class="grow"><b>${esc(name(r.a))}</b><small>${hopText(r.h)}${r.twin ? ". Looks like " + esc(short(r.twin)) + " but isn’t" : ""}</small><span class="mono">${esc(r.a)}</span></div><b>${ok.includes(r) ? "Pass" : "No"}</b></li>`).join("")}</ul><div class="row"><button class="btn solid small" id="csv">Download CSV</button><button class="btn small" id="good">Copy the ones that pass</button></div>`;
-  $("csv").onclick = () => { const u = URL.createObjectURL(new Blob(["address,hops,passes,looks_like\n" + rows.map(r => [r.a, r.h, ok.includes(r), r.twin ?? ""].join(",")).join("\n")], { type: "text/csv" })); Object.assign(document.createElement("a"), { href: u, download: "orbit-trust-check.csv" }).click(); URL.revokeObjectURL(u); };
+  $("csv").onclick = () => { const u = URL.createObjectURL(new Blob(["address,hops,passes,looks_like\n" + rows.map(r => [r.a, r.h, ok.includes(r), r.twin ?? ""].join(",")).join("\n")], { type: "text/csv" })); Object.assign(document.createElement("a"), { href: u, download: "seamark-check.csv" }).click(); URL.revokeObjectURL(u); };
   $("good").onclick = async e => { await navigator.clipboard.writeText(ok.map(r => r.a).join("\n")); e.target.textContent = "Copied"; };
 };
 
@@ -83,7 +83,7 @@ function preview(g, edges, now, draw) {
     const c = Object.assign(document.createElement("canvas"), { width: 1200, height: 1200 }), x = c.getContext("2d"), src = $("graph"); x.fillStyle = "#C9D4FF"; x.fillRect(0, 0, 1200, 1200);
     const side = Math.min(src.width, src.height); x.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 100, 150, 1000, 1000);
     x.fillStyle = "#15123F"; x.textAlign = "center"; x.font = '700 62px "Space Grotesk"'; x.fillText("The web of trust", 600, 120); x.font = '500 28px "Space Grotesk"'; x.fillText("orbit.zerobots.network", 600, 1160);
-    Object.assign(document.createElement("a"), { href: c.toDataURL("image/png"), download: "orbit-trust-web.png" }).click();
+    Object.assign(document.createElement("a"), { href: c.toDataURL("image/png"), download: "seamark-web.png" }).click();
   };
 }
 const line = (text, bad, right) => `<li><i class="dot ${bad ? "refused" : ""}" style="margin:0"></i><div class="grow">${text}</div>${right}</li>`;
@@ -127,7 +127,7 @@ async function loadPoll() {
 async function loadMe() {
   const me = signer.address, [h, given, got] = await Promise.all([read(IDS.trust, "hops", addr(me)).then(Number), read(IDS.trust, "vouched_for", addr(me)), read(IDS.trust, "vouchers", addr(me))]);
   const hs = await Promise.all(got.map(v => read(IDS.trust, "hops", addr(v)).then(Number))), good = Math.min(2, hs.filter(x => x >= 0 && x < 4).length);
-  $("me").innerHTML = `<div class="result ${h < 0 ? "no" : h ? "ok" : "seed"}" style="margin:0">${planet(me, 120)}<div><h2>${hopText(h)}</h2><p>${h < 0 ? "Ask two trusted people to vouch for you." : "Contracts that use Orbit Trust will accept you."} You’ve used ${given.length} of 3 vouches.</p>${h === 0 ? "" : `<div class="meter"><i class="${good > 0 ? "on" : ""}"></i><i class="${good > 1 ? "on" : ""}"></i><span>${good} of 2 trusted vouches</span></div>`}<p class="mono">${esc(me)}</p></div></div>`;
+  $("me").innerHTML = `<div class="result ${h < 0 ? "no" : h ? "ok" : "seed"}" style="margin:0">${planet(me, 120)}<div><h2>${hopText(h)}</h2><p>${h < 0 ? "Ask two trusted people to vouch for you." : "Contracts that use Seamark will accept you."} You’ve used ${given.length} of 3 vouches.</p>${h === 0 ? "" : `<div class="meter"><i class="${good > 0 ? "on" : ""}"></i><i class="${good > 1 ? "on" : ""}"></i><span>${good} of 2 trusted vouches</span></div>`}<p class="mono">${esc(me)}</p></div></div>`;
   const url = `${location.origin}${location.pathname}#v=${me}`; $("invite").innerHTML = `<div class="card">${qr(url)}<div><b>Vouch for me</b><p class="mono">${short(me)}</p>${planet(me, 64)}</div></div><div class="row"><button class="btn small solid" id="inv">Copy the link</button></div>`; $("inv").onclick = e => copy(url, e.target, "Link copied");
 }
 signBox($("y-sign"));

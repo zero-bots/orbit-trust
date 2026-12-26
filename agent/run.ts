@@ -1,5 +1,5 @@
 // Demo payment agent on Stellar testnet. For each payee it gets an x402 v2 PaymentRequired (here built locally,
-// standing in for a paid API's 402 answer), asks the deployed Orbit Trust contract for the payee's hops, and pays
+// standing in for a paid API's 402 answer), asks the deployed Seamark contract for the payee's hops, and pays
 // with a real SEP-41 transfer of native test XLM only if the trusted-only policy allows it.
 //   node run.ts [--contract C…] [--payee G…]… [--max-hops 4] [--amount 10000000]
 // The agent is a fresh throwaway testnet account funded by Friendbot; its secret never leaves this process.

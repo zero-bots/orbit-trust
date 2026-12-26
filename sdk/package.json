@@ -1,7 +1,7 @@
 {
-  "name": "orbit-trust",
+  "name": "seamark",
   "version": "0.1.0",
-  "description": "Ask Orbit Trust who stands behind a Stellar address, before you pay it",
+  "description": "Ask Seamark who stands behind a Stellar address, before you pay it",
   "license": "MIT",
   "type": "module",
   "main": "index.js",

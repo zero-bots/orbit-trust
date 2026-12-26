@@ -52,7 +52,7 @@ function finish(marks) {
 function done({ streak, marks }) {
   const n = marks.filter(Boolean).length;
   game.innerHTML = `<div class="final"><b class="big">${n} of 5</b><h2>${n === 5 ? "Nobody fools you today." : n > 2 ? "Sharp, but one mistake is enough for a scammer." : "Now you know why a machine should check."}</h2><p>${streak} day${streak > 1 ? "s" : ""} in a row. New questions at midnight UTC.</p><div class="row" style="margin-top:24px"><button class="btn sun" id="gate">Play Gatekeeper, 60 seconds</button><button class="btn" id="brag">Copy my result</button><a class="btn" href="app.html">Check a real address</a></div></div>`;
-  $("brag").onclick = e => copy(`Orbit Trust daily ${today}: ${n} of 5, ${streak} day${streak > 1 ? "s" : ""} in a row. ${location.origin}${location.pathname}`, e.target); $("gate").onclick = gate;
+  $("brag").onclick = e => copy(`Seamark daily ${today}: ${n} of 5, ${streak} day${streak > 1 ? "s" : ""} in a row. ${location.origin}${location.pathname}`, e.target); $("gate").onclick = gate;
 }
 
 // ---- gatekeeper: as many as you can in a minute ----

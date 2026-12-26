@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents and judges who want to build, test and run Orbit Trust.
+Instructions for AI coding agents and judges who want to build, test and run Seamark.
 
 ## One command
 ```bash
@@ -21,7 +21,7 @@ The end-to-end part deploys **new** copies of the contracts with **new throwaway
 | `contracts/trust` | the web of trust (`vouch`, `unvouch`, `is_trusted`, `hops`, …) and its tests (`src/test.rs`) |
 | `contracts/pay` | Trust Pay: a token transfer that fails unless the payee is trusted within `max_hops`; tests in `src/test.rs` |
 | `contracts/wallet` | Agent Wallet: money an agent can spend only inside its owner's rules; tests in `src/test.rs` |
-| `crates/orbit-gate` | Rust helper for other contracts: `require_trusted` |
+| `crates/seamark-gate` | Rust helper for other contracts: `require_trusted` |
 | `sdk/`, `mcp/` | JavaScript package, and an MCP server built on it (run `npm install` in `sdk` first) |
 | `contracts/airdrop`, `contracts/poll` | consumer contracts that call `is_trusted` |
 | `agent/` | trusted-only spend policy for payment agents (x402-style payment requirements) |

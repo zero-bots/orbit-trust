@@ -64,7 +64,7 @@ must()   { local r; r=$(tx "$@"); [ "${r%% *}" = ok ] && ok "$1 → ${r#ok }" ||
 refuse() { local want=$1; shift; local r; r=$(tx "$@"); [ "$r" = "err $want" ] && ok "$1 → rejected $want" || bad "$1 → expected $want, got: $r"; }
 dep() { "$S" contract deploy --wasm "target/wasm32v1-none/release/$1.wasm" --source demo-admin $N "${@:2}" 2>/dev/null | tail -1; }
 
-T2=$(dep orbit_trust -- --admin $(ad admin)); [ -n "$T2" ] && ok "deployed a fresh Orbit Trust: https://stellar.expert/explorer/testnet/contract/$T2" || { bad "deploy trust"; exit 1; }
+T2=$(dep orbit_trust -- --admin $(ad admin)); [ -n "$T2" ] && ok "deployed a fresh Seamark: https://stellar.expert/explorer/testnet/contract/$T2" || { bad "deploy trust"; exit 1; }
 XLM=$("$S" contract id asset --asset native $N)
 AIR=$(dep orbit_airdrop -- --admin $(ad admin) --trust $T2 --token $XLM --amount 10000000 --end $(( $(date +%s) + 86400 )))
 [ -n "$AIR" ] && ok "deployed a fresh trusted-only airdrop: https://stellar.expert/explorer/testnet/contract/$AIR" || { bad "deploy airdrop"; exit 1; }

@@ -1,20 +1,22 @@
-<img src="docs/dorahacks/logo.svg" width="72" alt="Orbit Trust logo">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/seamark-on-dark.svg"><img src="docs/brand/seamark-on-light.svg" width="300" alt="Seamark"></picture>
 
-# Orbit Trust
+# Seamark
 
 [![CI](https://github.com/zero-bots/orbit-trust/actions/workflows/ci.yml/badge.svg)](https://github.com/zero-bots/orbit-trust/actions/workflows/ci.yml)
 
-**Know who you're paying on Stellar.** Orbit Trust is a web of trust on Soroban. Trusted people vouch for people, and any app, agent or contract can check an address with one call before money moves.
+**Know who you're paying on Stellar.** Seamark is a web of trust on Soroban. Trusted people vouch for people, and any app, agent or contract can check an address with one call before money moves.
 
 [Website](https://orbit.zerobots.network) · [App](https://orbit.zerobots.network/app.html) · [Docs](https://orbit.zerobots.network/docs.html) · [Attack lab](https://orbit.zerobots.network/#lab) · [3-minute tour for judges](https://orbit.zerobots.network/judge.html) · [Demo video, 2 min](https://youtu.be/NC2DObykWjs)
 
-[![Orbit Trust website](docs/shots/home-desktop.png)](https://orbit.zerobots.network)
+[![Seamark website](docs/shots/home-desktop.png)](https://orbit.zerobots.network)
+
+Seamark was called Orbit Trust until 26 December 2026. The repository, the web address and the contract packages keep the old name, so links still work and the published code still matches what runs on testnet.
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Runs on Stellar testnet: [contract IDs](deployments/testnet.md).
 
 ## Try it in one minute, no wallet
 1. Open the [attack lab](https://orbit.zerobots.network/#lab) and press **Play the whole attack**.
-2. Your browser deploys a fresh Orbit Trust and Trust Pay on testnet, with seven throwaway accounts. Three of them are bots.
+2. Your browser deploys a fresh Seamark and Trust Pay on testnet, with seven throwaway accounts. Three of them are bots.
 3. The bots vouch for each other in every way they can, and the agent tries to pay one. The contract refuses.
 4. You and a friend vouch for a shop, and the shop gets paid. Your friend takes the vouch back, and the next payment is refused.
 
@@ -60,14 +62,14 @@ Source: [Fizzl Research, October 2026](https://fizzl.eu/research/x402-stellar-pa
 - **TTL.** Every write extends that entry and the instance to about 30 days (threshold about 7 days). An entry nobody touches for longer is *archived, not lost*. The next transaction that needs it restores it, or anyone can run `stellar contract restore` / `extend`. While `Hops(addr)` is archived, reads that include it need that restore first.
 
 ## Trust Pay
-[`contracts/pay`](contracts/pay) moves a token only when Orbit Trust knows the payee. The payer picks the furthest distance it accepts. If the check fails, the whole transaction fails and no money moves.
+[`contracts/pay`](contracts/pay) moves a token only when Seamark knows the payee. The payer picks the furthest distance it accepts. If the check fails, the whole transaction fails and no money moves.
 
 | Function | Who | What |
 |---|---|---|
 | `pay(from, to, token, amount, max_hops) -> u32` | `from` signs | pay if `to` is at most `max_hops` from a seed; returns the payee's hops |
 | `pay_many(from, token, payments, max_hops)` | `from` signs | up to 20 payees in one transaction; if one fails the check, nobody is paid |
 | `allowed(to, max_hops) -> bool` | anyone | would `pay` accept this payee? |
-| `trust() -> Address` | anyone | the Orbit Trust contract it asks, fixed at deployment |
+| `trust() -> Address` | anyone | the Seamark contract it asks, fixed at deployment |
 
 It has no admin, never holds funds and works with any SEP-41 token. Errors: `#1 NotTrusted`, `#2 TooFar`, `#3 BadAmount`, `#4 BadBatch`. Event: `Paid` (from, to, token, amount, hops). On testnet: [`CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F`](https://stellar.expert/explorer/testnet/contract/CDFJTPNLS5VPPYO5ZMLKAMX7LNGNAQFO27M2R2ZEG3XBEUTTXEG7UB7F).
 
@@ -90,7 +92,7 @@ Example on testnet: [`CCHZHTOXWNBGWF5L34BXYQUKQ5Z5AA2KSSMLQ5FYQZ7U57DOWVFN3QWG`]
 | Folder | What |
 |---|---|
 | [`sdk/`](sdk) | JavaScript package: `isTrusted`, `hops`, `vouchers`, and a Trust Pay operation |
-| [`crates/orbit-gate`](crates/orbit-gate) | Rust: `require_trusted(&env, &trust, &who, max_hops)` for your own contract |
+| [`crates/seamark-gate`](crates/seamark-gate) | Rust: `require_trusted(&env, &trust, &who, max_hops)` for your own contract |
 | [`mcp/`](mcp) | MCP server, so an AI assistant can check or compare addresses. Read-only, holds no keys |
 
 They are not on npm or crates.io yet. Install them from a clone.
@@ -108,15 +110,15 @@ Two more working consumers ship in this repo:
 - [`contracts/poll`](contracts/poll): **human poll**. One vote per trusted account until an end time. Results stay readable after it closes.
 
 ## Trusted-only spend policy for payment agents (x402)
-[`agent/`](agent) is a small TypeScript payment agent. Before it pays or releases funds to an address, it reads the deployed Orbit Trust contract on testnet and pays **only payees that are trusted within a hop threshold**. Everything else is refused and no money moves.
-- [`agent/policy.ts`](agent/policy.ts): the gate, `decide(paymentRequired, policy, hopsOf)`. It takes an **x402 v2 `PaymentRequired`** (the body of a paid API's HTTP 402 answer) and picks the `exact` option on `stellar:testnet` in an allowed token. It enforces a per-payment cap, then reads `hops(payTo)` from Orbit Trust. It fails closed: a bad amount, unknown token or failed trust lookup means no payment. 7 tests: `cd agent && node --test`.
+[`agent/`](agent) is a small TypeScript payment agent. Before it pays or releases funds to an address, it reads the deployed Seamark contract on testnet and pays **only payees that are trusted within a hop threshold**. Everything else is refused and no money moves.
+- [`agent/policy.ts`](agent/policy.ts): the gate, `decide(paymentRequired, policy, hopsOf)`. It takes an **x402 v2 `PaymentRequired`** (the body of a paid API's HTTP 402 answer) and picks the `exact` option on `stellar:testnet` in an allowed token. It enforces a per-payment cap, then reads `hops(payTo)` from Seamark. It fails closed: a bad amount, unknown token or failed trust lookup means no payment. 7 tests: `cd agent && node --test`.
 - [`agent/run.ts`](agent/run.ts): a fresh Friendbot-funded demo agent pays the allowed payees with a real SEP-41 `transfer` of native test XLM.
 - Recorded run: [deployments/agent-spend-policy.md](deployments/agent-spend-policy.md). Demo bob (1 hop) was paid ([tx](https://stellar.expert/explorer/testnet/tx/695063be312e1583c8474226b04a53fe0833203907a394a75e422b75b4ed8b54)), demo carol (2 hops, over a 1-hop policy) and demo bot1 (untrusted) were refused.
 
 **What part of x402 this covers (honest):** the payer-side policy over x402 v2 payment requirements (`scheme`, `network`, `asset`, `amount`, `payTo`), plus settlement as a real on-chain SEP-41 transfer. **Not covered:** the HTTP round trip (the 402 body is built locally to stand in for a paid API) and facilitator `/verify` / `/settle` with a signed Soroban auth entry. We pay directly because the public testnet facilitators default to testnet USDC, which needs a trustline and a faucet. The gate is one function, so it can run before `@x402/stellar`'s client signs: `decide()` first, then sign only when it returns `pay: true`.
 
 ## Contract API
-**Orbit Trust (`contracts/trust`)**
+**Seamark (`contracts/trust`)**
 | Function | Who | What |
 |---|---|---|
 | `vouch(from, to)` | `from` signs | vouch for `to` (max 3 given, max 32 received, no self-vouch, no duplicates) |

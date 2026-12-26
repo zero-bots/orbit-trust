@@ -17,8 +17,8 @@ const hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", 
 const code = async (file, id) => { const [mine, theirs] = await Promise.all([fetch(`wasm/orbit_${file}.wasm`).then(r => r.arrayBuffer()).then(hex), server.getContractWasmByContractId(id).then(hex)]); if (mine !== theirs) throw new Error(`Different code: ${theirs.slice(0, 12)}…`); return `Byte for byte the program in the repository, ${mine.slice(0, 12)}…`; };
 const CHECKS = [
   ["Stellar testnet", async () => { const h = await server.getHealth(); return must(h.status === "healthy", `Ledger ${h.latestLedger.toLocaleString("en")}`); }],
-  ["Orbit Trust knows Bob and not the bot", async () => { const [a, b] = await Promise.all([bob, bot].map(x => read(IDS.trust, "hops", addr(x)).then(Number))); return must(a === 1 && b === -1, `Bob: ${a} hop. Bot 1: not trusted`); }, IDS.trust],
-  ["Orbit Trust runs our code", () => code("trust", IDS.trust), IDS.trust],
+  ["Seamark knows Bob and not the bot", async () => { const [a, b] = await Promise.all([bob, bot].map(x => read(IDS.trust, "hops", addr(x)).then(Number))); return must(a === 1 && b === -1, `Bob: ${a} hop. Bot 1: not trusted`); }, IDS.trust],
+  ["Seamark runs our code", () => code("trust", IDS.trust), IDS.trust],
   ["Trust Pay would pay Bob and not the bot", async () => { const [a, b] = await Promise.all([bob, bot].map(x => read(IDS.pay, "allowed", addr(x), u32(4)))); return must(a && !b, "Bob: yes. Bot 1: no"); }, IDS.pay],
   ["Trust Pay runs our code", () => code("pay", IDS.pay), IDS.pay],
   ["Agent Wallet answers with its rules", async () => { const s = await read(IDS.wallet, "state"); return must(s.trust === IDS.trust, `${s.rules.max_hops} hops, ${Number(s.rules.per_day) / 1e7} test XLM a day`); }, IDS.wallet],

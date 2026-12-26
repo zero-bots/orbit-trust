@@ -1,4 +1,4 @@
-//! Trust Pay: a token transfer that only goes through when Orbit Trust knows the payee.
+//! Trust Pay: a token transfer that only goes through when Seamark knows the payee.
 //! The payer picks how far from a seed a payee may be (`max_hops`). If the payee is too far or not trusted, the whole
 //! transaction fails and no money moves. The contract has no admin, never holds funds and keeps no balances.
 #![no_std]

@@ -117,7 +117,7 @@ export async function receipt(hash) {
 function drawPayments() {
   const all = payments(); $("p-past").hidden = !all.length; if (!all.length) return;
   $("p-list").innerHTML = all.slice(0, 30).map(p => `<li>${planet(p.to, 40)}<div class="grow"><b>${esc(name(p.to))}</b><small>${new Date(p.at).toLocaleDateString("en", { day: "numeric", month: "short" })}${p.note ? ". " + esc(p.note) : ""}</small></div><b>${xlm(p.amount)}</b><a href="#t=${p.hash}">Receipt</a></li>`).join("");
-  $("p-csv").onclick = () => download(["date_utc,name,address,amount_test_xlm,note,transaction", ...all.map(p => [new Date(p.at).toISOString(), name(p.to), p.to, xlm(p.amount).replace(/,/g, ""), p.note, txLink(p.hash) ?? p.hash].map(cell).join(","))].join("\n"), "orbit-trust-payments.csv");
+  $("p-csv").onclick = () => download(["date_utc,name,address,amount_test_xlm,note,transaction", ...all.map(p => [new Date(p.at).toISOString(), name(p.to), p.to, xlm(p.amount).replace(/,/g, ""), p.note, txLink(p.hash) ?? p.hash].map(cell).join(","))].join("\n"), "seamark-payments.csv");
 }
 
 /** `#pay` is the empty form; `#r=address,amount,note` fills it from a payment link. */

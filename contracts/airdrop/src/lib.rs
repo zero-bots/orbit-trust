@@ -1,4 +1,4 @@
-//! Trusted-only airdrop: each account that Orbit Trust marks as trusted can claim once, until the end time.
+//! Trusted-only airdrop: each account that Seamark marks as trusted can claim once, until the end time.
 //! After the end (or an early `close`), the admin withdraws whatever is left.
 #![no_std]
 use soroban_sdk::{contract, contractevent, contractclient, contracterror, contractimpl, contracttype, panic_with_error, token, Address, Env};
@@ -135,7 +135,7 @@ impl TrustedAirdrop {
 mod test {
     extern crate std;
     use super::*;
-    // The real Orbit Trust contract, built first with `stellar contract build --package orbit-trust`.
+    // The real Seamark contract, built first with `stellar contract build --package orbit-trust`.
     mod orbit {
         soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/orbit_trust.wasm");
     }

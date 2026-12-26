@@ -3,15 +3,15 @@
 //! ```ignore
 //! pub fn claim(env: Env, who: Address) {
 //!     who.require_auth();
-//!     orbit_gate::require_trusted(&env, &trust_contract, &who, 2); // at most 2 hops from a seed
+//!     seamark_gate::require_trusted(&env, &trust_contract, &who, 2); // at most 2 hops from a seed
 //!     // your code
 //! }
 //! ```
 #![no_std]
 use soroban_sdk::{contractclient, contracterror, panic_with_error, Address, Env};
 
-#[contractclient(name = "OrbitTrustClient")]
-pub trait OrbitTrust {
+#[contractclient(name = "SeamarkClient")]
+pub trait Seamark {
     /// 0 for a seed, n for an account trusted at n hops, -1 when not trusted.
     fn hops(env: Env, addr: Address) -> i32;
 }
@@ -27,7 +27,7 @@ pub enum GateError {
 
 /// The account's distance from a seed, or why it can't come in.
 pub fn check(env: &Env, trust: &Address, who: &Address, max_hops: u32) -> Result<u32, GateError> {
-    let hops = u32::try_from(OrbitTrustClient::new(env, trust).hops(who)).map_err(|_| GateError::NotTrusted)?;
+    let hops = u32::try_from(SeamarkClient::new(env, trust).hops(who)).map_err(|_| GateError::NotTrusted)?;
     if hops > max_hops { Err(GateError::TooFar) } else { Ok(hops) }
 }
 

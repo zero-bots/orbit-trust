@@ -1,4 +1,4 @@
-// The attack lab: a fresh Orbit Trust and Trust Pay, deployed and used from the visitor's browser with throwaway accounts.
+// The attack lab: a fresh Seamark and Trust Pay, deployed and used from the visitor's browser with throwaway accounts.
 // No wallet and no server. Friendbot gives the accounts test XLM; their keys live only in this page's memory.
 import { NET, addr, contractError, ERRORS, i128, read, server, submit, u32 } from "./chain.js";
 
@@ -75,7 +75,7 @@ export class Lab {
     await this.step("friendbot", "7 throwaway accounts funded with test XLM", () => Promise.all(CAST.map(n => this.fund(n))));
     let codes;
     await this.step("agent", "Contract code is on the network", async () => { codes = [await this.code("trust"), await this.code("pay")]; });
-    await this.step("you", "Deployed a fresh Orbit Trust. You are the first seed", async () => { const r = await this.deploy("you", codes[0], addr(this.address("you"))); this.trust = r.id; return r; });
+    await this.step("you", "Deployed a fresh Seamark. You are the first seed", async () => { const r = await this.deploy("you", codes[0], addr(this.address("you"))); this.trust = r.id; return r; });
     await Promise.all([
       this.step("agent", "Deployed Trust Pay on top of it", async () => { const r = await this.deploy("agent", codes[1], addr(this.trust)); this.pay = r.id; return r; }),
       this.step("you", "Added your friend as a second seed", () => this.call("you", this.trust, "add_seed", addr(this.address("friend")))),

@@ -23,7 +23,7 @@ export type Policy = {
 
 export type Decision = { pay: true; req: PaymentRequirements; hops: number; reason: string } | { pay: false; reason: string; hops?: number };
 
-/** hops from Orbit Trust: 0 = seed, n = trusted at n hops, -1 = not trusted. */
+/** hops from Seamark: 0 = seed, n = trusted at n hops, -1 = not trusted. */
 export type HopsReader = (addr: string) => Promise<number>;
 
 const ADDRESS = /^[GC][A-Z2-7]{55}$/;
@@ -38,7 +38,7 @@ export async function decide(res: PaymentRequired, policy: Policy, hopsOf: HopsR
   if (!ADDRESS.test(req.payTo)) return { pay: false, reason: "payTo is not a Stellar address" };
   let hops: number;
   try { hops = await hopsOf(req.payTo); } catch (e) { return { pay: false, reason: `trust lookup failed (${(e as Error).message})` }; }
-  if (!Number.isInteger(hops) || hops < 0) return { pay: false, hops, reason: "payee is not trusted by Orbit Trust" };
+  if (!Number.isInteger(hops) || hops < 0) return { pay: false, hops, reason: "payee is not trusted by Seamark" };
   if (hops > policy.maxHops) return { pay: false, hops, reason: `payee is trusted but ${hops} hops from a seed (policy allows ${policy.maxHops})` };
   return { pay: true, req, hops, reason: hops === 0 ? "payee is a seed" : `payee is trusted at ${hops} hop${hops === 1 ? "" : "s"}` };
 }

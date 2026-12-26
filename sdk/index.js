@@ -1,4 +1,4 @@
-// Orbit Trust for apps and agents: read who is trusted, and build a payment that the contract refuses for strangers.
+// Seamark for apps and agents: read who is trusted, and build a payment that the contract refuses for strangers.
 import { Account, Address, Contract, nativeToScVal, rpc, scValToNative, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 
 export const TESTNET = {
@@ -13,7 +13,7 @@ const address = a => {
   return nativeToScVal(a, { type: "address" });
 };
 
-export class OrbitTrust {
+export class Seamark {
   /** `network`: TESTNET, or your own { rpcUrl, networkPassphrase, trust, pay }. `server` replaces the RPC client in tests. */
   constructor(network = TESTNET, server = new rpc.Server(network.rpcUrl)) { this.network = network; this.server = server; }
 
