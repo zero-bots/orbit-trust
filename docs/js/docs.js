@@ -50,7 +50,39 @@ $("chips").onclick = e => { const i = e.target.dataset?.i; if (i == null) return
 $("play-reset").onclick = () => { on = new Set(START); before = null; play(); };
 play();
 
-// ---- table of contents ----
-const links = [...document.querySelectorAll("#toc a")], sections = links.map(a => document.querySelector(a.hash));
-const spy = () => { let k = 0; sections.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) k = i; }); if (scrollY + innerHeight > document.body.scrollHeight - 40) k = links.length - 1; if (links[k].classList.contains("on")) return; links.forEach((a, i) => a.classList.toggle("on", i === k)); const t = $("toc"), l = links[k]; t.scrollTo(t.scrollWidth > t.clientWidth ? { left: l.offsetLeft - 60 } : { top: l.offsetTop - t.clientHeight / 2 }); };
-addEventListener("scroll", spy, { passive: true }); spy();
+// ---- the flight path: a planet that travels along the sections as you scroll ----
+const links = [...document.querySelectorAll("#toc .leg a")], sections = links.map(a => document.querySelector(a.hash)), ship = $("ship"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let stops = [], tops = [], queued = false;
+const measure = () => { const x0 = ship.parentElement.getBoundingClientRect().left; stops = links.map(a => { const r = a.getBoundingClientRect(); return r.left + r.width / 2 - x0; }); tops = sections.map(s => s.getBoundingClientRect().top + scrollY - 200); fly(); };
+function fly() {
+  queued = false;
+  const atEnd = scrollY + innerHeight > document.documentElement.scrollHeight - 40, y = scrollY;
+  let k = 0; tops.forEach((t, i) => { if (t <= y) k = i; }); if (atEnd) k = links.length - 1;
+  const next = Math.min(k + 1, links.length - 1), part = atEnd || next === k ? 0 : Math.min(1, Math.max(0, (y - tops[k]) / (tops[next] - tops[k])));
+  ship.style.transform = `translateX(${stops[k] + (still ? 0 : (stops[next] - stops[k]) * part)}px)`;
+  links.forEach((a, i) => { a.classList.toggle("on", i === k); a.classList.toggle("past", i <= k); i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+  $("toc").dataset.now = links[k].textContent;
+}
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(fly); } }, { passive: true });
+new ResizeObserver(measure).observe(document.body); document.fonts.ready.then(measure);
+
+// ---- find: every section, function, error and event ----
+const INDEX = links.map((a, i) => ({ name: a.textContent, kind: a.closest(".leg").firstElementChild.textContent, el: sections[i] }));
+for (const [id, kind] of [["api", "Function"], ["errors", "Error"], ["events", "Event"]]) document.querySelectorAll(`#${id} .tbl tr`).forEach(tr => { const cell = tr.children[id === "errors" ? 1 : 0], owner = tr.closest(".row2").querySelector("h3")?.textContent; cell?.querySelectorAll("code").forEach(c => INDEX.push({ name: c.textContent, kind: owner ? `${kind}, ${owner}` : kind, el: tr })); });
+const finder = $("finder"), q = $("find-q"); let hits = [], pick = 0;
+const go = h => { finder.close(); h.el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: h.el.tagName === "TR" ? "center" : "start" }); if (h.el.tagName === "TR" && !still) h.el.animate([{ background: "#FFDA1F" }, { background: "transparent" }], { duration: 2200 }); };
+function search() {
+  const t = q.value.trim().toLowerCase(); hits = INDEX.filter(h => (t ? (h.name + " " + h.kind).toLowerCase().includes(t) : h.el.tagName === "SECTION")).slice(0, 40); pick = 0;
+  $("find-list").innerHTML = hits.map((h, i) => `<li><a href="#${h.el.closest("section").id}" data-i="${i}">${esc(h.name)}<small>${esc(h.kind)}</small></a></li>`).join("") || "<li><p>Nothing here has that name. Try a shorter word.</p></li>"; mark();
+}
+const mark = () => $("find-list").querySelectorAll("a").forEach((a, i) => { a.classList.toggle("on", i === pick); if (i === pick) a.scrollIntoView({ block: "nearest" }); });
+const openFinder = () => { q.value = ""; finder.showModal(); search(); q.focus(); };
+$("find").onclick = openFinder; q.oninput = search;
+q.onkeydown = e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); pick = Math.max(0, Math.min(hits.length - 1, pick + (e.key === "ArrowDown" ? 1 : -1))); mark(); } else if (e.key === "Enter" && hits[pick]) { e.preventDefault(); go(hits[pick]); } };
+$("find-list").onclick = e => { const a = e.target.closest("a"); if (a) { e.preventDefault(); go(hits[a.dataset.i]); } };
+finder.onclick = e => { if (e.target === finder) finder.close(); };
+addEventListener("keydown", e => { if (e.key === "/" && !finder.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openFinder(); } });
+
+// ---- clips play only while you can see them ----
+const clips = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => { if (isIntersecting && !still) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.35 });
+document.querySelectorAll(".clip video").forEach(v => { if (still) v.controls = true; clips.observe(v); });
